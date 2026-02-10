@@ -1,0 +1,316 @@
+/*
+ * Design tokens for the whole app: navy ink on white cards over a cool near-white page, thin borders instead of
+ * shadows, dark main buttons, colour as an accent. The neon gradient is only for the band at the top of a screen
+ * and the side of the sign-in page. Components use these names, never raw hex (docs/design.md).
+ */
+@import '@fontsource-variable/geist/wght.css';
+
+:root {
+  color-scheme: light;
+  /* Surfaces: the page, a card, a sunk well (switches, pills). */
+  --page: #f8fafd;
+  --surface: #fff;
+  --surface-2: #eef3f9;
+  /* Text: navy, then quieter steps. --ink-3 keeps 4.5:1 on every surface; --ink-4 is for marks only. */
+  --ink: #061b31;
+  --ink-2: #3b4b63;
+  --ink-3: #50617a;
+  --ink-4: #8b9ab0;
+  --grid: #dfe7f1;
+  --axis: #c3d2e3;
+  --ring: #dfe7f1;
+  /* The accent: lines, rings, selected marks; links and selected text in --accent-ink. */
+  --accent: #533afd;
+  --accent-wash: rgb(83 58 253 / 0.08);
+  --accent-ink: #4129e0;
+  /* The main button is dark, as in the rest of the family of apps. */
+  --accent-fill: #17160f;
+  --accent-fill-hover: #3a372e;
+  --field-border: #c3d2e3;
+  --good: #16a05d;
+  --good-ink: #1e7546;
+  --warning: #f0a81e;
+  --serious: #c86a00;
+  --critical: #ba1d27;
+  --critical-ink: #ba1d27;
+  --fill-1: #e6ecf5;
+  --fill-2: #eef3f9;
+  --sep: #dfe7f1;
+  --accent-tint: #ebe9ff;
+  --critical-tint: #fde7e4;
+  --good-tint: #e0f5e6;
+  --shadow-card: none;
+  --shadow-pop: 0 12px 40px rgb(6 27 49 / 0.18), 0 2px 6px rgb(6 27 49 / 0.08);
+  /* Motion. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-sheet: 380ms;
+  /* Glass: only for controls over something else (the bottom menu of a phone, a timer over a workout). */
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-hi: rgb(255 255 255 / 0.9);
+  --glass-edge: rgb(6 27 49 / 0.14);
+  --glass-blur: blur(9px) saturate(1.85);
+  --glass-shadow: 0 6px 18px rgb(6 27 49 / 0.14), 0 0 0 0.5px rgb(6 27 49 / 0.14);
+  /* Series and sports: calm hues that stay apart for colour-blind people; red and green tell a state. */
+  --hue-blue: #2a6cb5;
+  --hue-orange: #c86a00;
+  --hue-aqua: #0d6b63;
+  --hue-yellow: #a07f2c;
+  --hue-magenta: #b8196f;
+  --hue-green: #2f7a3c;
+  --hue-violet: #533afd;
+  --hue-red: #ba1d27;
+  --brand: #533afd;
+  /* The neon of the band at the top of a screen and of the sign-in page. Its colours run into each other in OKLab. */
+  --neon-band: linear-gradient(135deg, #100e36 0%, #16124c 10%, #1d1462 20%, #25187d 30%, #321fa5 40%, #432ae0 50%, #6238ff 60%, #943bf4 70%, #c332d8 80%, #e332bc 90%, #ff2e9a 100%);
+  --neon-header: radial-gradient(60% 120% at 0% 130%, rgb(0 200 245 / 0.5) 0%, rgb(0 200 245 / 0.2) 50%, transparent 100%), var(--neon-band);
+  --neon: radial-gradient(110% 75% at 0% 112%, rgb(0 200 245 / 0.95) 0%, rgb(0 200 245 / 0.65) 40%, rgb(0 200 245 / 0.15) 70%, rgb(0 200 245 / 0) 100%), var(--neon-band);
+  --on-neon: #fff;
+  --on-neon-2: #e6def5;
+  --glass-dark: rgb(16 14 54 / 0.42);
+  --font: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  /* Figures use the same family; tabular digits come from .num. */
+  --font-rounded: var(--font);
+  --radius-xs: 5px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --tap: 44px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-figure: 2.5rem;
+  --text-display: clamp(2.5rem, 9vw, 5rem);
+  /* One family, weight 400, and 500 for titles, buttons and key numbers. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 500;
+  --weight-heavy: 500;
+  --tight: -0.02em;
+  --header-h: 0px;
+  --dock-h: 0px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* The sticky header and the tab bar must not cover what has focus (WCAG 2.4.11). */
+  scroll-padding-top: 64px;
+  scroll-padding-bottom: 56px;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.47;
+  font-family: var(--font);
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--accent-ink);
+  text-underline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--tight);
+}
+h2 {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tight);
+}
+h3 {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+strong {
+  font-weight: 500;
+}
+::selection {
+  background: #d9dcff;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Form controls: one quiet style everywhere. */
+select,
+input,
+textarea,
+button {
+  font: inherit;
+  color: var(--ink);
+}
+/* Checkboxes, radios, sliders and file fields have their own look: lib/controls.css. */
+select,
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'])),
+textarea {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+select {
+  padding-right: 28px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+    linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 15px,
+    calc(100% - 10px) 15px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+/* A text box takes the width it is given and grows with what is typed (no corner grip), at least two lines. */
+textarea {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 70px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+  max-height: 50dvh;
+}
+/* Phones and tablets: 16px fields (iOS zooms the page into anything smaller) and 44px touch targets. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, var(--text-base));
+  }
+  textarea {
+    min-height: 88px;
+  }
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: var(--tap);
+  }
+}
+button {
+  cursor: pointer;
+}
+/* A form on its way (lib/forms.ts): its button is disabled until the answer is in. */
+form[aria-busy='true'] {
+  cursor: progress;
+}
+form[aria-busy='true'] button:disabled {
+  cursor: progress;
+}
+.muted {
+  color: var(--ink-3);
+}
+/* Running text reads best at about 70 characters a line, even on a wide screen. */
+p.muted,
+.card > p {
+  max-width: 68ch;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+/* The technical side of a message (file names, settings, commands), one click away. */
+details.tech {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+details.tech summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Motion: one entrance for cards, staggered by --i. Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Something is on its way (an install, an update): a small ring that turns. With reduced
+   motion it stays still, a broken ring that still reads as "in progress". */
+.spin {
+  display: inline-block;
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  vertical-align: -0.1em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: spin 0.8s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
