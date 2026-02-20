@@ -1,0 +1,14 @@
+{
+  "name": "OpenTrenerino",
+  "short_name": "Trenerino",
+  "description": "Your training, plan and health data, with an AI coach of your choice.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafd",
+  "theme_color": "#100e36",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
