@@ -1,0 +1,49 @@
+import { redirect } from '@sveltejs/kit';
+import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit';
+import { randomBytes } from 'node:crypto';
+import { migrate } from '#lib/server/migrate.ts';
+import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
+import { SESSION_COOKIE, SESSION_DAYS, sessionUser } from '#lib/server/session.ts';
+
+/** The database is brought up to date before the first request. */
+export const init: ServerInit = async () => {
+  if (process.env.SKIP_MIGRATIONS === '1') return;
+  await migrate();
+};
+
+/** Pages anybody may open: signing in and up, an invitation, and the health check. */
+const PUBLIC = [/^\/signin$/, /^\/signup$/, /^\/invite\/[A-Za-z0-9_-]+$/, /^\/healthz$/];
+
+export const handle: Handle = async ({ event, resolve }) => {
+  const path = event.url.pathname;
+  const sid = event.cookies.get(SESSION_COOKIE);
+  const session = path === '/healthz' ? null : await sessionUser(sid);
+  event.locals.user = session?.user ?? null;
+  if (session?.renewed && sid)
+    event.cookies.set(SESSION_COOKIE, sid, { path: '/', httpOnly: true, sameSite: 'lax', secure: event.url.protocol === 'https:', maxAge: SESSION_DAYS * 24 * 3600 });
+  event.locals.lang = pickLanguage(session?.user.language, event.cookies.get(LANG_COOKIE), event.request.headers.get('accept-language'), process.env.LANGUAGE);
+
+  if (!event.locals.user && !PUBLIC.some((re) => re.test(path))) {
+    const next = path + event.url.search;
+    throw redirect(303, path === '/' ? '/signin' : `/signin?next=${encodeURIComponent(next)}`);
+  }
+
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) => html.replace('<html lang="en">', `<html lang="${event.locals.lang}">`)
+  });
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  if (!response.headers.has('Referrer-Policy')) response.headers.set('Referrer-Policy', 'same-origin');
+  if (!response.headers.has('X-Frame-Options')) response.headers.set('X-Frame-Options', 'DENY');
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return response;
+};
+
+/** An unexpected error: one line in the log with a short code, the same code on the error page. */
+export const handleError: HandleServerError = ({ error: e, event, status }) => {
+  // error(...) thrown on purpose and SvelteKit's own (404, ...) keep their message.
+  if (status < 500) return;
+  const id = randomBytes(4).toString('hex');
+  const err = e instanceof Error ? e : new Error(String(e));
+  console.error(`[error] ${new Date().toISOString()} ${id} ${event.request.method} ${event.url.pathname}: ${err.message}\n${err.stack ?? ''}`);
+  return { message: 'Something went wrong', id };
+};
