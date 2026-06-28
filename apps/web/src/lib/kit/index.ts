@@ -14,6 +14,7 @@ export { dayIn, todayIn, instantIn, offsetIn } from '#lib/dates.ts';
 export { EN } from '#lib/i18n/translate.ts';
 export { byteTicks, niceTicks, runsOf, scaledTicks } from '#lib/charts/ticks.ts';
 export type { ExtSources, SourceAction, SourceActionInput, SourceFact, SourceState, SourceStatus, SourceSync, SyncState } from './sources';
+export type { CalendarEntry, CalendarRange, ExtCalendar } from './calendar';
 export type { ExtTile, TileData, TileKpi, TileListItem, TilePoint, TileSeries, TileSize, TileTone } from './tiles';
 
 /** A Postgres client inside one transaction. */
