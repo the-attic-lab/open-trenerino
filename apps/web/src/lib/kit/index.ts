@@ -13,6 +13,7 @@ export { dayIn, todayIn, instantIn, offsetIn } from '#lib/dates.ts';
 /** English without a dictionary, for tests and pure helpers. */
 export { EN } from '#lib/i18n/translate.ts';
 export { byteTicks, niceTicks, runsOf, scaledTicks } from '#lib/charts/ticks.ts';
+export type { ExtTool, ToolSchema } from '#lib/tools/tool.ts';
 export type { ExtSources, SourceAction, SourceActionInput, SourceFact, SourceState, SourceStatus, SourceSync, SyncState } from './sources';
 export type { CalendarEntry, CalendarRange, ExtCalendar } from './calendar';
 export type { ExtTile, TileData, TileKpi, TileListItem, TilePoint, TileSeries, TileSize, TileTone } from './tiles';
