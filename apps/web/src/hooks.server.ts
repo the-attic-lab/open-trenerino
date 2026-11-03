@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { migrate } from '#lib/server/migrate.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
 import { SESSION_COOKIE, SESSION_DAYS, sessionUser } from '#lib/server/session.ts';
+import { CORS_HEADERS, isCorsPath, isMcpPath } from '#lib/mcp/paths.js';
 
 /** The database is brought up to date before the first request. */
 export const init: ServerInit = async () => {
@@ -16,6 +17,20 @@ const PUBLIC = [/^\/signin$/, /^\/signup$/, /^\/invite\/[A-Za-z0-9_-]+$/, /^\/he
 
 export const handle: Handle = async ({ event, resolve }) => {
   const path = event.url.pathname;
+  // The MCP server and its OAuth endpoints: their own bearer tokens, never the session.
+  if (isMcpPath(path)) {
+    const cors = isCorsPath(path);
+    if (cors && event.request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
+    event.locals.user = null;
+    event.locals.lang = 'en';
+    const response = await resolve(event);
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    if (cors) for (const [k, v] of Object.entries(CORS_HEADERS)) response.headers.set(k, v);
+    return response;
+  }
+
   const sid = event.cookies.get(SESSION_COOKIE);
   const session = path === '/healthz' ? null : await sessionUser(sid);
   event.locals.user = session?.user ?? null;
