@@ -1,6 +1,6 @@
 # Exact versions, so a build never picks up a new release on its own. Test tools: requirements-dev.txt.
 # garmy: garmin_core/garmy_client.py is coupled to its shapes.
 garmy==2.0.0
-curl_cffi==0.14.0
-cryptography==46.0.5
-psycopg[binary]==3.3.3
+curl_cffi==0.17.0
+cryptography==50.0.2
+psycopg[binary]==3.3.9
