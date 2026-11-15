@@ -4,7 +4,6 @@
  * or read and write). That makes a grant and a single-use code; the code becomes an access token (1 hour) and a
  * refresh token (90 days, rotated on every use, never past the grant's end). Only SHA-256 hashes are stored.
  */
-import type postgres from 'postgres';
 import { db } from '#lib/server/db.ts';
 import { ACCESS_TTL_S, CODE_TTL_S, randomToken, redirectHosts, REFRESH_TTL_S, scopeFor, sha256, validRedirectUri } from './oauth';
 
@@ -81,8 +80,7 @@ export async function clientAuthenticates(id: string, secret: string | null): Pr
 export async function allow(client: OAuthClient, userId: string, canWrite: boolean, redirectUri: string, challenge: string): Promise<string> {
   const grant = randomToken('ogr', 12);
   const code = randomToken('oco');
-  await db().begin(async (tx) => {
-    const sql = tx as unknown as postgres.Sql;
+  await db().begin(async (sql) => {
     await sql`INSERT INTO app.oauth_grants (id, client_id, user_id, can_write) VALUES (${grant}, ${client.id}, ${userId}, ${canWrite})`;
     await sql`INSERT INTO app.oauth_tokens (hash, kind, grant_id, redirect_uri, code_challenge, expires_at)
               VALUES (${sha256(code)}, 'code', ${grant}, ${redirectUri}, ${challenge}, now() + make_interval(secs => ${CODE_TTL_S}))`;

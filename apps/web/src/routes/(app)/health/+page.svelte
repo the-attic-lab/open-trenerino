@@ -86,7 +86,7 @@
     class:current={data.metric === 'training_readiness'}
     style:--series={hueOf('training_readiness')}
   >
-    <a class="eyebrow stretch" data-sveltekit-noscroll data-sveltekit-replacestate href="?metric=training_readiness&days={data.days}" aria-current={data.metric === 'training_readiness' ? 'true' : undefined}>{t('Training readiness')}</a>
+    <a class="eyebrow stretch" data-sveltekit-reset="false" data-sveltekit-replacestate href="?metric=training_readiness&days={data.days}" aria-current={data.metric === 'training_readiness' ? 'true' : undefined}>{t('Training readiness')}</a>
     <div class="heroline">
       <strong class="figure heronum" use:countUp={readiness?.value ?? null}>{readiness?.value == null ? '–' : Math.round(readiness.value)}</strong>
       {#if level}<span class="status {level.tone} level">{t(level.label)}</span>{/if}
@@ -102,7 +102,7 @@
       {@const r = reading(key)}
       <a
         class="card tile rise"
-        data-sveltekit-noscroll
+        data-sveltekit-reset="false"
         data-sveltekit-replacestate
         href="?metric={key}&days={data.days}"
         aria-current={key === data.metric ? 'true' : undefined}
@@ -121,7 +121,7 @@
 
 <section class="card trend rise" style:--i="7" style:--series={hueOf(data.metric)} aria-labelledby="trend-title">
   <div class="toolbar">
-    <form method="GET" use:saveOnChoose data-sveltekit-noscroll data-sveltekit-replacestate>
+    <form method="GET" use:saveOnChoose data-sveltekit-reset="false" data-sveltekit-replacestate>
       <label>
         <span class="sr">{t('Metric')}</span>
         <select name="metric">
@@ -135,7 +135,7 @@
     </form>
     <nav class="segmented" aria-label={t('Range')}>
       {#each data.ranges as r}
-        <a data-sveltekit-noscroll data-sveltekit-replacestate href="?metric={data.metric}&days={r}" aria-current={r === data.days ? 'true' : undefined}>{r === 365 ? t('1 y') : t('{n} d', { n: r })}</a>
+        <a data-sveltekit-reset="false" data-sveltekit-replacestate href="?metric={data.metric}&days={r}" aria-current={r === data.days ? 'true' : undefined}>{r === 365 ? t('1 y') : t('{n} d', { n: r })}</a>
       {/each}
     </nav>
   </div>

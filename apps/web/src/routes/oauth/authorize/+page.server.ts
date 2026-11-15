@@ -31,10 +31,10 @@ export const actions: Actions = {
     const a = await ask(url.searchParams);
     const form = await request.formData();
     const code = await allow(a.client, locals.user!.id, form.get('write') === 'on', a.redirectUri, a.challenge);
-    throw redirect(303, redirectWith(a.redirectUri, { code, state: a.state }));
+    throw redirect(303, redirectWith(a.redirectUri, { code, state: a.state }), { external: true });
   },
   deny: async ({ url }) => {
     const a = await ask(url.searchParams);
-    throw redirect(303, redirectWith(a.redirectUri, { error: 'access_denied', state: a.state }));
+    throw redirect(303, redirectWith(a.redirectUri, { error: 'access_denied', state: a.state }), { external: true });
   }
 };

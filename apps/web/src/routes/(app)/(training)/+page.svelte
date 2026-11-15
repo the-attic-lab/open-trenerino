@@ -25,7 +25,7 @@
   const planned = $derived(data.sessions.filter((s) => s.status === 'planned' && s.day >= data.today).length);
   const past = $derived(addDays(data.monday, 6) < data.today);
   /** Another week in place (the swipe, the arrows): no new history entry, the page stays where it is. */
-  const toWeek = (day: string | null) => goto(day ? `?w=${day}` : '/', { noScroll: true, replaceState: true });
+  const toWeek = (day: string | null) => goto(day ? `?w=${day}` : '/', { reset: false, replace: true });
   const pct = $derived(Math.min(1, count / data.goal));
   const C = 2 * Math.PI * 30;
   const last = $derived(history[0]);
@@ -171,9 +171,9 @@
       <div class="h2row">
         <span class="h2">{thisWeek ? t('This week') : t('That week')}</span>
         <span class="weeknav">
-          {#if !thisWeek}<a class="btn-plain btn-sm" href="?w={data.today}" data-sveltekit-noscroll>{t('Today')}</a>{/if}
-          <a class="btn btn-icon btn-sm" href="?w={addDays(data.monday, -7)}" data-sveltekit-noscroll aria-label={t('Previous week')}><Icon name="back" size={18} /></a>
-          <a class="btn btn-icon btn-sm" href="?w={addDays(data.monday, 7)}" data-sveltekit-noscroll aria-label={t('Next week')}><Icon name="forward" size={18} /></a>
+          {#if !thisWeek}<a class="btn-plain btn-sm" href="?w={data.today}" data-sveltekit-reset="false">{t('Today')}</a>{/if}
+          <a class="btn btn-icon btn-sm" href="?w={addDays(data.monday, -7)}" data-sveltekit-reset="false" aria-label={t('Previous week')}><Icon name="back" size={18} /></a>
+          <a class="btn btn-icon btn-sm" href="?w={addDays(data.monday, 7)}" data-sveltekit-reset="false" aria-label={t('Next week')}><Icon name="forward" size={18} /></a>
         </span>
       </div>
       {#if data.active}<div class="small muted">{t('Plan')}: <a class="link" href="/plans/{data.active.id}">{data.active.name}</a></div>{/if}

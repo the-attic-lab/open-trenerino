@@ -11,7 +11,7 @@ export function contextFor(userId: string, lang: string): ExtensionContext {
     userId,
     lang,
     t: tFor(lang),
-    db: (fn) => db().begin((tx) => fn(tx as never)) as never,
+    db: (fn) => db().begin(fn) as never,
     kv: {
       get: (key) => userSetting.get(userId, key),
       set: (key, value) => userSetting.set(userId, key, value)

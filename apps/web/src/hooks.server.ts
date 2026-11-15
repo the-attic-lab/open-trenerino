@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit';
+import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { randomBytes } from 'node:crypto';
 import { migrate } from '#lib/server/migrate.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
@@ -54,9 +54,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 
 /** An unexpected error: one line in the log with a short code, the same code on the error page. */
-export const handleError: HandleServerError = ({ error: e, event, status }) => {
+export const handleError: HandleServerError = ({ kind, error: e, event }) => {
   // error(...) thrown on purpose and SvelteKit's own (404, ...) keep their message.
-  if (status < 500) return;
+  if (kind !== 'unknown') return;
   const id = randomBytes(4).toString('hex');
   const err = e instanceof Error ? e : new Error(String(e));
   console.error(`[error] ${new Date().toISOString()} ${id} ${event.request.method} ${event.url.pathname}: ${err.message}\n${err.stack ?? ''}`);

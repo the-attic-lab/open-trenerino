@@ -3,7 +3,6 @@
  * of the cookie, so a copy of the database holds no working sign-in. A session lasts SESSION_DAYS from its
  * last use: a browser in use stays signed in, an idle one runs out.
  */
-import type postgres from 'postgres';
 import { createHash, randomBytes } from 'node:crypto';
 import { db } from './db';
 import { hashPassword, verifyPassword } from './password';
@@ -58,8 +57,7 @@ export async function createUser(input: { email: string; name: string; password:
   if (!name || name.length > 60) throw new AuthError('Enter a name of up to 60 characters.');
   if (input.password.length < MIN_PASSWORD) throw new AuthError('Use at least 10 characters.');
   if (input.password.length > 200) throw new AuthError('That is too long.');
-  return db().begin(async (tx) => {
-    const sql = tx as unknown as postgres.Sql;
+  return db().begin(async (sql) => {
     await sql`SELECT pg_advisory_xact_lock(7316403)`;
     const [{ n }] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM app.users`;
     const [taken] = await sql`SELECT 1 FROM app.users WHERE lower(email) = lower(${email})`;
@@ -149,8 +147,7 @@ export async function cancelInvitations(): Promise<void> {
 
 /** Access withdrawn: the person cannot sign in, and their sessions and tokens end at once. */
 export async function disableUser(id: string): Promise<void> {
-  await db().begin(async (tx) => {
-    const sql = tx as unknown as postgres.Sql;
+  await db().begin(async (sql) => {
     await sql`UPDATE app.users SET disabled_at = now() WHERE id = ${id} AND role <> 'admin'`;
     await sql`DELETE FROM app.sessions WHERE user_id = ${id}`;
     await sql`DELETE FROM app.mcp_tokens WHERE user_id = ${id}`;

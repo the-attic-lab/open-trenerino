@@ -28,7 +28,7 @@
     data.view === 'week' ? `${fmt(data.first, { day: 'numeric', month: 'short' })} – ${fmt(data.last, { day: 'numeric', month: 'short', year: 'numeric' })}` : cap(fmt(data.at, { month: 'long', year: 'numeric' }))
   );
   const step = (n: number) => (data.view === 'week' ? addDays(data.first, 7 * n) : addDays(`${data.at.slice(0, 7)}-15`, 30 * n));
-  const to = (d: string | null) => goto(`?view=${data.view}${d ? `&d=${d}` : ''}`, { noScroll: true, replaceState: true });
+  const to = (d: string | null) => goto(`?view=${data.view}${d ? `&d=${d}` : ''}`, { reset: false, replace: true });
   const inMonth = (d: string) => d.slice(0, 7) === data.at.slice(0, 7);
   const isNow = $derived(data.today >= data.first && data.today <= data.last && (data.view === 'week' || inMonth(data.today)));
   const done = (e: (typeof data.entries)[number]) => e.done && e.part === 'training';

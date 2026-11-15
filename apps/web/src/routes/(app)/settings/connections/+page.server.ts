@@ -55,7 +55,7 @@ export const actions: Actions = {
       throw e;
     }
     if (!r.url) return fail(400, { source: provider, error: ctx.t('Give the client ID and secret of your API app.') });
-    throw redirect(303, r.url);
+    throw redirect(303, r.url, { external: ['https://www.strava.com', 'https://account.withings.com'] });
   },
   disconnect: async ({ request, locals }) => {
     const ctx = contextFor(locals.user!.id, locals.lang);

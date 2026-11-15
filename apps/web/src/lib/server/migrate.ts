@@ -3,7 +3,6 @@
  * each in its own transaction, under an advisory lock so two starts never run one twice. Files are additive:
  * a change to the schema is a new numbered file.
  */
-import type postgres from 'postgres';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { db } from './db';
@@ -13,8 +12,7 @@ export const MIGRATIONS_DIR = process.env.MIGRATIONS_DIR ?? path.resolve('migrat
 export async function migrate(dir = MIGRATIONS_DIR, log: (s: string) => void = console.log): Promise<string[]> {
   const files = readdirSync(dir).filter((f) => /^\d{3}_[a-z0-9_]+\.sql$/.test(f)).sort();
   const ran: string[] = [];
-  await db().begin(async (tx) => {
-    const sql = tx as unknown as postgres.Sql;
+  await db().begin(async (sql) => {
     await sql`SELECT pg_advisory_xact_lock(7316402)`;
     await sql`CREATE TABLE IF NOT EXISTS public.schema_migrations (name text PRIMARY KEY, ran_at timestamptz NOT NULL DEFAULT now())`;
     const done = new Set((await sql<{ name: string }[]>`SELECT name FROM public.schema_migrations`).map((r) => r.name));

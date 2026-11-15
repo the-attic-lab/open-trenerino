@@ -3,7 +3,7 @@
  * context (whose data, the language, the database), SvelteKit's helpers and the day helpers.
  */
 import type { RequestEvent, ServerLoadEvent } from '@sveltejs/kit';
-import type postgres from 'postgres';
+import type { TransactionSql } from 'postgres';
 import type { Translate } from '#lib/i18n/translate.ts';
 
 export type { Translate };
@@ -20,7 +20,7 @@ export type { CalendarEntry, CalendarRange, ExtCalendar } from './calendar';
 export type { ExtTile, TileData, TileKpi, TileListItem, TilePoint, TileSeries, TileSize, TileTone } from './tiles';
 
 /** A Postgres client inside one transaction. */
-export type Sql = postgres.Sql;
+export type Sql = TransactionSql;
 
 /** Whose data a request works on, in which language. Built per request (lib/server/ctx.ts). */
 export interface ExtensionContext {
