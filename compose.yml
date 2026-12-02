@@ -1,0 +1,66 @@
+# Whole app: `docker compose up -d`, then open http://localhost:4500
+name: opentrenerino
+services:
+  app:
+    build: .
+    image: opentrenerino:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://opentrenerino:${POSTGRES_PASSWORD:-opentrenerino}@db:5432/opentrenerino
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:${OPENTRENERINO_PORT:-4500}}
+      TZ: ${TZ:-Europe/Warsaw}
+      LANGUAGE: ${LANGUAGE:-}
+      MCP_REDIRECT_HOSTS: ${MCP_REDIRECT_HOSTS:-}
+      SYNC_URL: http://sync:8081
+      BACKUPS_KEPT: ${BACKUPS_KEPT:-14}
+    volumes:
+      - backups:/backups
+    ports:
+      - '${OPENTRENERINO_BIND:-127.0.0.1}:${OPENTRENERINO_PORT:-4500}:4500'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 400m
+  # Garmin, Strava and Withings: syncs every 30 minutes, runs the writes (workouts to the watch, weigh-ins) and the
+  # sign-ins the app asks for. No published port.
+  sync:
+    build: apps/sync
+    image: opentrenerino-sync:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://opentrenerino:${POSTGRES_PASSWORD:-opentrenerino}@db:5432/opentrenerino
+      TZ: ${TZ:-Europe/Warsaw}
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-30}
+    volumes:
+      # The key that encrypts the sign-ins; made at the first start. Without it they must be made again.
+      - sync:/data
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 300m
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # Small settings: this database serves one household, often on a NAS.
+    command: postgres -c shared_buffers=32MB -c max_connections=20 -c work_mem=4MB
+    environment:
+      POSTGRES_USER: opentrenerino
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opentrenerino}
+      POSTGRES_DB: opentrenerino
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'opentrenerino', '-h', '127.0.0.1']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+volumes:
+  db:
+  sync:
+  backups:
