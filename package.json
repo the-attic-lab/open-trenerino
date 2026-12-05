@@ -1,0 +1,17 @@
+{
+  "name": "opentrenerino",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted training coach: plans, workouts, running and health data from Garmin, Strava and Withings, with an AI coach of your choice over MCP",
+  "license": "AGPL-3.0-only",
+  "repository": "github:open-trenerino/open-trenerino",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db": "docker compose -f compose.dev.yml up -d --wait",
+    "dev": "npm run db && npm run dev --prefix apps/web",
+    "check": "npm run check --prefix apps/web && npm test --prefix apps/web && npm run i18n --prefix apps/web",
+    "test:sync": "docker build -q -t opentrenerino-sync:test apps/sync && docker run --rm -v \"$PWD/apps/sync:/src:ro\" -w /src -e PYTHONDONTWRITEBYTECODE=1 opentrenerino-sync:test sh -c 'pip install -q --user pytest==9.2.0 && python -m pytest -q -p no:cacheprovider'"
+  }
+}
