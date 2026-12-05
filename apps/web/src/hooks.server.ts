@@ -1,15 +1,18 @@
 import { redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { randomBytes } from 'node:crypto';
-import { migrate } from '#lib/server/migrate.ts';
+import { migrate, pendingMigrations } from '#lib/server/migrate.ts';
+import { backup, scheduleBackups } from '#lib/server/backups.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
 import { SESSION_COOKIE, SESSION_DAYS, sessionUser } from '#lib/server/session.ts';
 import { CORS_HEADERS, isCorsPath, isMcpPath } from '#lib/mcp/paths.js';
 
-/** The database is brought up to date before the first request. */
+/** The database is copied and brought up to date before the first request; then a copy every day. */
 export const init: ServerInit = async () => {
   if (process.env.SKIP_MIGRATIONS === '1') return;
+  if ((await pendingMigrations()).length) await backup('update').catch((e) => console.error(`[backup] before the update: ${e.message}`));
   await migrate();
+  scheduleBackups();
 };
 
 /** Pages anybody may open: signing in and up, an invitation, and the health check. */
