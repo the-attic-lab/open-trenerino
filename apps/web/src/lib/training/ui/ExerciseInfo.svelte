@@ -49,8 +49,8 @@
   const scores = $derived(Object.fromEntries([...(entry?.also ?? []).map((m) => [m, 0.38]), ...(entry?.muscles ?? []).map((m) => [m, 1])]));
   const credit = $derived(
     entry?.id === 'halo' || entry?.id === 'kbpass' || entry?.id === 'birddog'
-      ? t('A schematic drawing. Tap to stop it.')
-      : t('Photos: Free Exercise DB (public domain). Tap the animation to stop it.')
+      ? t('A schematic drawing.')
+      : t('Photos: Free Exercise DB (public domain).')
   );
 </script>
 
@@ -61,7 +61,7 @@
   {#if entry?.kind !== 'cardio'}
     <h3>{t('Your progress')}</h3>
     {#if !rows.length}
-      <p class="muted">{t('You have not done this exercise yet. Progress shows up after the first workout.')}</p>
+      <p class="muted">{t('Not done yet.')}</p>
     {:else}
       <div class="mystats">
         <div><b>{fm(last[metric])}</b><span>{t('last time')}</span></div>
@@ -72,7 +72,7 @@
         {#each metrics as [m, l] (m)}<button type="button" aria-pressed={metric === m} onclick={() => (picked = m)}>{l}</button>{/each}
       </div>
       <div class="chart">
-        {#if rows.length > 1}<Chart pts={rows.map((x) => ({ d: x.day, v: x[metric] }))} locale={t.locale} />{:else}<p class="muted small" style:margin="4px 0 8px">{t('The chart shows up after the second session of this exercise.')}</p>{/if}
+        <Chart pts={rows.map((x) => ({ d: x.day, v: x[metric] }))} locale={t.locale} ghost={rows.length < 2 ? t('One session so far') : ''} />
       </div>
       <div style:margin-top="6px">
         {#each rows.slice(-8).reverse() as x, i (x.day + i)}
