@@ -60,7 +60,7 @@
       {#if used.has(e.id)}<span class="list-end">{t('done {day}', { day: fmtShort(used.get(e.id)!, t.locale) })}</span>{/if}
     </button>
   {:else}
-    <div class="empty">{t('No such exercise in the library. Add it as your own below, or during a workout.')}</div>
+    <div class="empty">{t('No such exercise.')}</div>
   {/each}
 </div>
 

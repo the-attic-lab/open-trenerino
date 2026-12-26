@@ -215,7 +215,7 @@
           <form method="POST" action="?/start"><input type="hidden" name="from" value="template" /><input type="hidden" name="id" value={p.id} /><button class="btn-tinted btn-sm">{t('Start')}</button></form>
         </div>
       {:else}
-        <div class="muted small">{t('After a workout, save it as a template, e.g. “Upper A”. Then you start it with one tap.')}</div>
+        <div class="muted small">{t('Save a workout as a template to start it with one tap.')}</div>
       {/each}
     </div>
 
@@ -231,8 +231,6 @@
         </div>
         <div class="rec-leg"><span><i style:background="var(--critical)"></i>{t('up to 2 days')}</span><span><i style:background="var(--warning)"></i>{t('2-3 days')}</span><span><i style:background="var(--good)"></i>{t('ready')}</span><span><i style:background="var(--body)"></i>{t('over 2 weeks')}</span></div>
       </div>
-    {:else}
-      <p class="empty">{t('The app will suggest weights from the last session, show the muscles that worked and draw your progress.')}</p>
     {/if}
   </div>
 </div>

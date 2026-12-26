@@ -137,7 +137,7 @@
     </section>
   {:else}
     <section class="card charts empty rise" style:--i="4">
-      <p class="muted">{t('No heart rate, pace or GPS samples for this activity yet. Details are fetched with the next sync.')}</p>
+      <p class="muted">{t('No samples for this activity yet.')}</p>
     </section>
   {/if}
 </div>
