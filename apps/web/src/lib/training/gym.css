@@ -1136,8 +1136,9 @@
 .gym .mystats div,
 .gym .sum-kpis div {
   background: var(--fill-2);
-  border-radius: 18px;
-  padding: 10px;
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  text-align: center;
 }
 .gym .mystats b {
   display: block;
