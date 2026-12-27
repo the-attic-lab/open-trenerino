@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import type { DataOf } from '#lib/kit/index.ts';
-  import { enhance, PageHead, Sheet, useT } from '#lib/ui/index.ts';
+  import { enhance, Icon, PageHead, Sheet, useT } from '#lib/ui/index.ts';
   import { fmtShort, keyOf, usedOn, type Logged } from '#lib/training/gym.ts';
   import { GROUP_LABELS, GROUPS, MUSCLES, searchLibrary, type LibraryEntry } from '#lib/training/library.ts';
   import { CARDIO_SPORTS, SPORT_LABELS, UNITS } from '#lib/training/model.ts';
@@ -17,6 +18,11 @@
   let query = $state('');
   let group = $state('all');
   let info = $state<LibraryEntry | null>(null);
+  // An exercise opened from another page (the muscle map): ?open=<id>.
+  $effect(() => {
+    const id = page.url.searchParams.get('open');
+    if (id) info = lib.find((e) => e.id === id) ?? null;
+  });
   let editing = $state<LibraryEntry | null>(null);
   let adding = $state(false);
   let kind = $state<'exercise' | 'cardio'>('exercise');
@@ -41,7 +47,9 @@
 </script>
 
 
-<PageHead title={t('Exercises')} />
+<PageHead title={t('Exercises')}>
+  {#snippet actions()}<a class="btn" href="/exercises/muscles"><Icon name="exercises" size={20} />{t('Muscles')}</a>{/snippet}
+</PageHead>
 
 <input class="search" type="search" placeholder={t('Search an exercise')} aria-label={t('Search the library')} bind:value={query} autocomplete="off" />
 <div class="chips" role="radiogroup" aria-label={t('Group')}>

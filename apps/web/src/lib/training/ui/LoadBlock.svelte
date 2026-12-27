@@ -17,7 +17,7 @@
   <div class="muted small">{empty}</div>
 {:else}
   <div class="map-wrap">
-    <BodyMap {scores} />
+    <a class="mapl" href="/exercises/muscles" aria-label={t('The muscle map, with what each muscle does')}><BodyMap {scores} /></a>
     <div class="mlist">
       {#each rows.slice(0, 7) as [k, v], i (k)}
         <div class="mrow"><span>{t(MUSCLES[k])}</span><b>{fmtN(v, t.locale)}</b><div class="bar"><i style:width="{Math.round((v / max) * 100)}%" style:animation-delay="{i * 50}ms"></i></div></div>
@@ -29,6 +29,10 @@
         {#if why}<span>{t('Number of sets; helping muscles count half a set.')}</span>{/if}
 
 <style>
+  .mapl {
+    display: block;
+    color: inherit;
+  }
   .how {
     display: flex;
     align-items: center;
