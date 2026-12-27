@@ -21,6 +21,7 @@ export const MUSCLES = {
   glutes: 'Glutes',
   quads: 'Quads',
   hams: 'Hamstrings',
+  adductors: 'Adductors',
   calves: 'Calves',
   hipflex: 'Hip flexors'
 } as const;
@@ -54,6 +55,7 @@ export const GROUP_OF: Record<Muscle, Group> = {
   glutes: 'legs',
   quads: 'legs',
   hams: 'legs',
+  adductors: 'legs',
   calves: 'legs'
 };
 
@@ -189,12 +191,12 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Elbows moving away from the body', 'Swinging and helping with the hips', 'Cutting the bottom short', 'Dropping the dumbbells instead of lowering them']
   }),
   ex({
-    id: 'squat', name: 'Barbell back squat', muscles: ['quads', 'glutes'], also: ['lower', 'hams'], set: { reps: 5 }, sets: 3,
+    id: 'squat', name: 'Barbell back squat', muscles: ['quads', 'glutes'], also: ['adductors', 'lower', 'hams'], set: { reps: 5 }, sets: 3,
     description: 'Bar on the upper back, feet shoulder-width. Sit the hips down and back, knees over the toes, and stand up pushing the floor away.',
     cautions: ['Knees caving in', 'Heels lifting', 'Rounding the back at the bottom', 'Looking at the ceiling or straight down']
   }),
   ex({
-    id: 'deadlift', name: 'Deadlift', muscles: ['hams', 'glutes', 'lower'], also: ['upper', 'forearms', 'quads'], set: { reps: 5 }, sets: 3,
+    id: 'deadlift', name: 'Deadlift', muscles: ['hams', 'glutes', 'lower'], also: ['adductors', 'upper', 'forearms', 'quads'], set: { reps: 5 }, sets: 3,
     description: 'Bar over the middle of the foot, back flat, belly braced. Lift with the bar close to the legs and finish by straightening the hips.',
     cautions: ['A round back', 'The bar drifting away from the legs', 'Jerking at the start', 'Leaning back at the top']
   }),
@@ -234,7 +236,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Going so deep that it loads the shoulders', 'Shrugging the shoulders to the ears', 'Swinging the legs']
   }),
   ex({
-    id: 'lunge', name: 'Dumbbell lunges', muscles: ['quads', 'glutes'], also: ['hams'], set: { reps: 10 }, sets: 3,
+    id: 'lunge', name: 'Dumbbell lunges', muscles: ['quads', 'glutes'], also: ['adductors', 'hams'], set: { reps: 10 }, sets: 3,
     description: 'Dumbbells in the hands, step forward, lower the back knee almost to the floor and push back with the front leg.',
     cautions: ['The knee caving in', 'A step too short', 'Leaning the torso forward']
   }),
@@ -249,7 +251,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Swinging the torso', 'Raising the arms above the shoulders', 'A weight too heavy']
   }),
   ex({
-    id: 'legpress', name: 'Leg press', muscles: ['quads', 'glutes'], also: ['hams'], set: { reps: 10 }, sets: 3,
+    id: 'legpress', name: 'Leg press', muscles: ['quads', 'glutes'], also: ['adductors', 'hams'], set: { reps: 10 }, sets: 3,
     description: 'Back and hips against the pad, feet hip-width. Lower the platform by bending the knees and push it away without locking the knees.',
     cautions: ['Lower back leaving the pad at the bottom', 'Locking the knees straight', 'Knees caving in']
   }),
