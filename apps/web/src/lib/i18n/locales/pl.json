@@ -1955,5 +1955,20 @@
   "Push off the ground through the toes: walking, running, jumping.": "Odpychają od podłoża przez palce: chód, bieg, skoki.",
   "Deep at the front of the hip, from the lower spine to the top of the thigh.": "Głęboko z przodu biodra, od dolnej części kręgosłupa do góry uda.",
   "Lift the knee towards the chest; tight from long sitting.": "Unoszą kolano do klatki piersiowej; skracają się od długiego siedzenia.",
-  "They lie deep: the map draws them where they cross the front of the hip.": "Leżą głęboko: mapa rysuje je tam, gdzie przechodzą przez przód biodra."
+  "They lie deep: the map draws them where they cross the front of the hip.": "Leżą głęboko: mapa rysuje je tam, gdzie przechodzą przez przód biodra.",
+  "seconds": "sekundy",
+  "Less: {what}": "Mniej: {what}",
+  "More: {what}": "Więcej: {what}",
+  "Rest is over": "Koniec przerwy",
+  "{phase}: {time}, open the timer": "{phase}: {time}, otwórz licznik",
+  "Open the timer": "Otwórz licznik",
+  "Every set is done.": "Wszystkie serie zrobione.",
+  "Set {n} of {all}": "Seria {n} z {all}",
+  "End work · rest {time}": "Koniec pracy · przerwa {time}",
+  "Start set {n}": "Start serii {n}",
+  "Skip the rest": "Pomiń przerwę",
+  "Stop the clock": "Zatrzymaj",
+  "Rest after a set": "Przerwa po serii",
+  "Not done yet": "Jeszcze nie zrobiona",
+  "Undo": "Cofnij"
 }
