@@ -4,7 +4,7 @@
   import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import type { DataOf } from '#lib/kit/index.ts';
-  import { Confirm, PageHead, Sheet, useT } from '#lib/ui/index.ts';
+  import { Confirm, Icon, PageHead, Sheet, useT } from '#lib/ui/index.ts';
   import { onMount, tick as settle } from 'svelte';
   import {
     amount,
@@ -35,8 +35,8 @@
   import LoadBlock from '#lib/training/ui/LoadBlock.svelte';
   import Picker from '#lib/training/ui/Picker.svelte';
   import Plates from '#lib/training/ui/Plates.svelte';
-  import RestTimer from '#lib/training/ui/RestTimer.svelte';
-  import { asWork } from '#lib/training/timer.ts';
+  import SetFields from '#lib/training/ui/SetFields.svelte';
+  import SetTimer from '#lib/training/ui/SetTimer.svelte';
   import Thumb from '#lib/training/ui/Thumb.svelte';
   import type { load } from './+page.server';
 
@@ -158,7 +158,9 @@
   let toast = $state<{ text: string; gold?: boolean } | null>(null);
   let toastT: ReturnType<typeof setTimeout> | undefined;
   let fx = $state<HTMLCanvasElement>();
-  let rest = $state<ReturnType<typeof RestTimer>>();
+  let clock$ = $state<ReturnType<typeof SetTimer>>();
+  /** The set row opened for its values and buttons, as "exercise-set". */
+  let openSet = $state('');
   function say(text: string, gold = false) {
     toast = { text, gold };
     clearTimeout(toastT);
@@ -211,25 +213,20 @@
     const n = Number(v.trim().replace(',', '.'));
     return v.trim() === '' || !Number.isFinite(n) ? undefined : n;
   };
-  function setValue(e: ExerciseItem, j: number, f: 'kg' | 'reps' | 'seconds' | 'minutes', v: string) {
-    const n = parse(v);
-    const s = e.sets[j];
-    if (f === 'minutes') s.seconds = n === undefined ? undefined : Math.round(n * 60);
-    else if (f === 'reps') s.reps = n === undefined ? undefined : Math.round(n);
-    else if (f === 'seconds') s.seconds = n === undefined ? undefined : Math.round(n);
-    else s.kg = n;
-    if ((f === 'seconds' || f === 'minutes') && s.seconds) loadWork(e, s.seconds);
-    queue();
+  const isPair = (e: ExerciseItem) => !!e.ref && PAIR.has(e.ref) && e.unit === 'reps';
+  /** What a set row shows: its values, or last time's (grey) while it has none. */
+  function rowText(e: ExerciseItem, set: SetSpec, p: SetSpec | null): { text: string; hint: boolean } {
+    if (amount(set, e.unit)) return { text: setsText([set], e.unit, t.locale), hint: false };
+    if (p && amount(p, e.unit)) return { text: setsText([p], e.unit, t.locale), hint: true };
+    return { text: '—', hint: true };
   }
-  /** A seconds field was focused or typed in: its time waits in the timer as the work, the exercise's rest after it. */
-  function loadWork(e: ExerciseItem, seconds: number | undefined) {
-    rest?.load({ work: asWork(seconds), rest: restOf(e), label: t(e.name) });
-  }
-  function setRest(e: ExerciseItem, v: string) {
-    const n = parse(v);
-    e.rest_s = n && n > 0 ? Math.min(3600, Math.round(n)) : undefined;
-    if (e.rest_s) rest?.load({ rest: e.rest_s, label: t(e.name) });
-    queue();
+  /** The timer marked a set done (its "End work"): the same as ticking it in its row. */
+  function doneFromTimer(e: ExerciseItem, s: SetSpec): boolean {
+    const i = items.indexOf(e);
+    const j = e.sets.indexOf(s);
+    if (i < 0 || j < 0) return false;
+    if (!s.done) tickSet(i, j);
+    return !!s.done;
   }
   function tickSet(i: number, j: number) {
     const e = items[i] as ExerciseItem;
@@ -241,7 +238,7 @@
       if (p && e.unit !== 'reps' && s.seconds == null && p.seconds) s.seconds = p.seconds;
       if (!amount(s, e.unit)) {
         say(e.unit === 'reps' ? t('Type the number of reps.') : t('Type the time.'));
-        (document.querySelector(`[data-set="${i}-${j}"] input[data-f="amount"]`) as HTMLInputElement | null)?.focus();
+        openSet = `${i}-${j}`;
         return;
       }
     }
@@ -263,11 +260,12 @@
         noteOpen = {};
       }
     }
+    openSet = '';
     queue();
     if (s.done) {
       pop = `${xi}-${j}`;
       buzz(15);
-      rest?.ticked(restOf(e), t(e.name));
+      clock$?.rested(e, s);
       const others = e.sets.filter((x, k) => k !== j && x.done);
       const rec =
         isRecord(e, j, bests[i]) &&
@@ -365,7 +363,7 @@
     sync = 'saved';
     status = 'done';
     if (!finishedAt) finishedAt = new Date().toISOString();
-    rest?.stop();
+    clock$?.stop();
     sheet = { mode: 'summary' };
     if (records.length) setTimeout(() => fx && confetti(fx), 250);
   }
@@ -395,7 +393,7 @@
   async function discard() {
     clearTimeout(timer);
     timer = undefined;
-    rest?.stop();
+    clock$?.stop();
     if (sid !== 'new') await fetch(`/workout/${sid}?/remove`, { method: 'POST', body: new FormData(), headers: { accept: 'application/json', 'x-sveltekit-action': 'true' } });
     goto(`/?w=${day}`);
   }
@@ -525,41 +523,28 @@
             {/each}
           </div>
         {/if}
-        <div class="sets" class:one={e.unit !== 'reps'}>
-          <div class="sets-head"><div>#</div>{#if e.unit === 'reps'}<div>{pair ? t('kg together') : 'kg'}</div><div>{t('reps')}</div>{:else}<div>{e.unit === 'minutes' ? t('time in minutes') : t('time in seconds')}</div>{/if}<div></div><div></div></div>
+        <div class="sets">
           {#each e.sets as set, j (j)}
             {@const p = ph(prev, j)}
-            <div class="set" class:done={set.done} class:pop={pop === `${i}-${j}`} class:new={pop === `new-${i}-${j}`} class:isPR={isRecord(e, j, bests[i])} data-set="{i}-{j}">
-              <div class="n">{j + 1}</div>
-              {#if e.unit === 'reps'}
-                <label class="kgw" class:p={pair}>
-                  <input
-                    inputmode="decimal"
-                    enterkeyhint="next"
-                    data-f="kg"
-                    aria-label={pair ? t('Both dumbbells together, kg') : t('Weight, kg')}
-                    value={set.kg ?? ''}
-                    placeholder={p?.kg ? fmtN(p.kg, t.locale) : entry?.bodyweight ? '—' : '0'}
-                    oninput={(ev) => setValue(e, j, 'kg', ev.currentTarget.value)}
-                    onkeydown={(ev) => {
-                      if (ev.key === 'Enter') {
-                        ev.preventDefault();
-                        (ev.currentTarget.closest('.set')?.querySelector('[data-f="amount"]') as HTMLInputElement | null)?.focus();
-                      }
-                    }}
-                  />
-                  {#if pair}<small class="ph">{(set.kg ?? p?.kg) ? `2 × ${fmtN((set.kg ?? p?.kg ?? 0) / 2, t.locale)} kg` : ''}</small>{/if}
-                </label>
-                <input inputmode="numeric" enterkeyhint="done" data-f="amount" aria-label={t('Reps')} value={set.reps ?? ''} placeholder={p?.reps ? String(p.reps) : '0'} oninput={(ev) => setValue(e, j, 'reps', ev.currentTarget.value)} />
-              {:else if e.unit === 'minutes'}
-                <input inputmode="decimal" enterkeyhint="done" data-f="amount" aria-label={t('Minutes')} value={set.seconds ? set.seconds / 60 : ''} placeholder={p?.seconds ? fmtN(p.seconds / 60, t.locale) : '0'} onfocus={() => loadWork(e, set.seconds ?? p?.seconds)} oninput={(ev) => setValue(e, j, 'minutes', ev.currentTarget.value)} />
-              {:else}
-                <input inputmode="numeric" enterkeyhint="done" data-f="amount" aria-label={t('Seconds')} value={set.seconds ?? ''} placeholder={p?.seconds ? String(p.seconds) : '0'} onfocus={() => loadWork(e, set.seconds ?? p?.seconds)} oninput={(ev) => setValue(e, j, 'seconds', ev.currentTarget.value)} />
-              {/if}
-              <button type="button" class="chk" aria-pressed={!!set.done} aria-label={t('Mark the set as done')} onclick={() => tickSet(i, j)}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+            {@const key = `${i}-${j}`}
+            {@const row = rowText(e, set, p)}
+            <div class="set" class:done={set.done} class:open={openSet === key} class:pop={pop === key} class:new={pop === `new-${key}`} data-set={key}>
+              <button type="button" class="srow" aria-expanded={openSet === key} onclick={() => (openSet = openSet === key ? '' : key)}>
+                <span class="n">{j + 1}</span>
+                <span class="v" class:hint={row.hint}>{row.text}</span>
+                {#if isRecord(e, j, bests[i])}<span class="pr">{t('Record')}</span>{/if}
+                <span class="dot" aria-label={set.done ? t('Done') : t('Not done yet')}>{#if set.done}<Icon name="check" size={16} />{/if}</span>
               </button>
-              <button type="button" class="x" aria-label={t('Remove the set')} onclick={() => (e.sets.splice(j, 1), queue())}>×</button>
+              {#if openSet === key}
+                <div class="sopts">
+                  <SetFields {set} unit={e.unit} prev={p} {pair} onchange={queue} />
+                  <div class="sbtns">
+                    <button type="button" class={set.done ? 'btn' : 'btn-primary'} onclick={() => tickSet(i, j)}><Icon name={set.done ? 'refresh' : 'check'} size={18} />{set.done ? t('Undo') : t('Done')}</button>
+                    {#if !set.done}<button type="button" class="btn" onclick={() => ((openSet = ''), clock$?.start(e, set))}><Icon name="timer" size={18} />{t('Timer')}</button>{/if}
+                    <button type="button" class="btn" aria-label={t('Remove the set')} onclick={() => ((openSet = ''), e.sets.splice(j, 1), queue())}><Icon name="trash" size={18} /></button>
+                  </div>
+                </div>
+              {/if}
             </div>
           {/each}
         </div>
@@ -567,7 +552,6 @@
         {#if prev?.note && !e.note}<div class="muted small lastnote">{t('Note from last time:')} <i>{prev.note}</i></div>{/if}
         <div class="ex-foot">
           <button type="button" class="btn-plain btn-sm" onclick={() => addSet(e, i)}>+ {t('Add a set')}</button>
-          <label class="ex-rest">{t('Rest')}<input inputmode="numeric" enterkeyhint="done" aria-label={t('Rest after a set, seconds')} value={e.rest_s ?? ''} placeholder={String(restOf(e))} onfocus={() => rest?.load({ rest: restOf(e), label: t(e.name) })} oninput={(ev) => setRest(e, ev.currentTarget.value)} />s</label>
           <span class="tools">
             {#if !noteOpen[i] && !e.note}<button type="button" class="tool" onclick={() => (noteOpen[i] = true)}>{t('Note')}</button>{/if}
             {#if bar}<button type="button" class="tool" onclick={() => (sheet = { mode: 'plates', ex: i, kg: platesFor(e, prev) })}>{t('Plates')}</button>{/if}
@@ -589,7 +573,7 @@
   {/if}
 {/if}
 
-{#if status !== 'done' && items.some((i) => i.kind === 'exercise')}<RestTimer bind:this={rest} />{/if}
+{#if status !== 'done'}<SetTimer bind:this={clock$} {items} prevOf={(e, j) => ph(perfs[items.indexOf(e)] ?? null, j)} pairOf={isPair} ondone={doneFromTimer} onchange={queue} />{/if}
 <Confirm
   bind:open={asking}
   mood="charged"
