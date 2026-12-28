@@ -106,7 +106,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Bouncing the bar off the chest', 'Lifting the glutes off the bench', 'Elbows at 90° to the body: keep them closer, about 45-70°', 'Letting the shoulder blades go at the top', 'Heavy sets without a spotter']
   }),
   ex({
-    id: 'pulldown', name: 'Lat pulldown', muscles: ['lats'], also: ['biceps', 'rear', 'upper'], set: { reps: 10 }, sets: 3,
+    id: 'pulldown', name: 'Lat pulldown', muscles: ['lats'], also: ['biceps', 'rear', 'upper', 'forearms'], set: { reps: 10 }, sets: 3,
     description: 'Sit with the thighs locked under the pads, grip a little wider than the shoulders. Start by lowering the shoulder blades, then pull the bar to the upper chest, elbows down and back.',
     cautions: ['Pulling the bar behind the head', 'Leaning far back and swinging', 'Pulling with the arms only, without the shoulder blades', 'Letting the bar fly up']
   }),
@@ -116,7 +116,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Rocking the torso back and forth', 'Rounding the back when the arms are straight', 'Shrugging the shoulders to the ears', 'Jerking the weight']
   }),
   ex({
-    id: 'hyper', name: 'Back extension', muscles: ['lower', 'glutes'], also: ['hams'], bodyweight: true, set: { reps: 12 }, sets: 3,
+    id: 'hyper', name: 'Back extension', muscles: ['lower', 'glutes'], also: ['hams', 'adductors'], bodyweight: true, set: { reps: 12 }, sets: 3,
     description: 'Set the pad just under the hip bone. Lower the torso by bending at the hips and come back to a straight line, squeezing the glutes.',
     cautions: ['Overextending the lower back at the top', 'Jerking and swinging', 'The pad set too high, which blocks the hips']
   }),
@@ -191,27 +191,27 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Elbows moving away from the body', 'Swinging and helping with the hips', 'Cutting the bottom short', 'Dropping the dumbbells instead of lowering them']
   }),
   ex({
-    id: 'squat', name: 'Barbell back squat', muscles: ['quads', 'glutes'], also: ['adductors', 'lower', 'hams'], set: { reps: 5 }, sets: 3,
+    id: 'squat', name: 'Barbell back squat', muscles: ['quads', 'glutes'], also: ['adductors', 'lower', 'hams', 'calves'], set: { reps: 5 }, sets: 3,
     description: 'Bar on the upper back, feet shoulder-width. Sit the hips down and back, knees over the toes, and stand up pushing the floor away.',
     cautions: ['Knees caving in', 'Heels lifting', 'Rounding the back at the bottom', 'Looking at the ceiling or straight down']
   }),
   ex({
-    id: 'deadlift', name: 'Deadlift', muscles: ['hams', 'glutes', 'lower'], also: ['adductors', 'upper', 'forearms', 'quads'], set: { reps: 5 }, sets: 3,
+    id: 'deadlift', name: 'Deadlift', muscles: ['hams', 'glutes', 'lower'], also: ['adductors', 'upper', 'forearms', 'quads', 'calves'], set: { reps: 5 }, sets: 3,
     description: 'Bar over the middle of the foot, back flat, belly braced. Lift with the bar close to the legs and finish by straightening the hips.',
     cautions: ['A round back', 'The bar drifting away from the legs', 'Jerking at the start', 'Leaning back at the top']
   }),
   ex({
-    id: 'rdl', name: 'Romanian deadlift', muscles: ['hams', 'glutes'], also: ['lower'], set: { reps: 8 }, sets: 3,
+    id: 'rdl', name: 'Romanian deadlift', muscles: ['hams', 'glutes'], also: ['lower', 'adductors'], set: { reps: 8 }, sets: 3,
     description: 'Stand with the bar, knees slightly bent. Push the hips back, sliding the bar down the thighs until the back of the thighs stretches, and come back up.',
     cautions: ['Rounding the back', 'Bending the knees like a squat', 'Going lower than a flat back allows']
   }),
   ex({
-    id: 'ohp', name: 'Overhead press', muscles: ['shoulders'], also: ['triceps', 'upper'], set: { reps: 6 }, sets: 3,
+    id: 'ohp', name: 'Overhead press', muscles: ['shoulders'], also: ['triceps', 'upper', 'chest'], set: { reps: 6 }, sets: 3,
     description: 'Standing, bar at the collarbones. Press it straight up overhead, moving the head slightly back and then under the bar.',
     cautions: ['Overarching the lower back', 'Helping with the legs', 'Elbows flared wide']
   }),
   ex({
-    id: 'pullup', name: 'Pull-up', muscles: ['lats'], also: ['biceps', 'upper'], bodyweight: true, set: { reps: 6 }, sets: 3,
+    id: 'pullup', name: 'Pull-up', muscles: ['lats'], also: ['biceps', 'upper', 'rear', 'forearms'], bodyweight: true, set: { reps: 6 }, sets: 3,
     description: 'Hang from the bar, overhand grip. Start by pulling the shoulder blades down, pull up until the chin passes the bar and lower to straight arms.',
     cautions: ['Swinging and kicking', 'A partial range', 'Dropping without control']
   }),
@@ -236,7 +236,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Going so deep that it loads the shoulders', 'Shrugging the shoulders to the ears', 'Swinging the legs']
   }),
   ex({
-    id: 'lunge', name: 'Dumbbell lunges', muscles: ['quads', 'glutes'], also: ['adductors', 'hams'], set: { reps: 10 }, sets: 3,
+    id: 'lunge', name: 'Dumbbell lunges', muscles: ['quads', 'glutes'], also: ['adductors', 'hams', 'calves'], set: { reps: 10 }, sets: 3,
     description: 'Dumbbells in the hands, step forward, lower the back knee almost to the floor and push back with the front leg.',
     cautions: ['The knee caving in', 'A step too short', 'Leaning the torso forward']
   }),
@@ -251,7 +251,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Swinging the torso', 'Raising the arms above the shoulders', 'A weight too heavy']
   }),
   ex({
-    id: 'legpress', name: 'Leg press', muscles: ['quads', 'glutes'], also: ['adductors', 'hams'], set: { reps: 10 }, sets: 3,
+    id: 'legpress', name: 'Leg press', muscles: ['quads', 'glutes'], also: ['adductors', 'hams', 'calves'], set: { reps: 10 }, sets: 3,
     description: 'Back and hips against the pad, feet hip-width. Lower the platform by bending the knees and push it away without locking the knees.',
     cautions: ['Lower back leaving the pad at the bottom', 'Locking the knees straight', 'Knees caving in']
   }),
@@ -261,7 +261,7 @@ export const LIBRARY: LibraryEntry[] = [
     cautions: ['Swinging the torso', 'Elbows drifting forward', 'Dropping the bar']
   }),
   ex({
-    id: 'latpull_close', name: 'Close-grip pulldown', muscles: ['lats'], also: ['biceps', 'upper'], set: { reps: 10 }, sets: 3,
+    id: 'latpull_close', name: 'Close-grip pulldown', muscles: ['lats'], also: ['biceps', 'upper', 'rear'], set: { reps: 10 }, sets: 3,
     description: 'Like the lat pulldown, with a close V handle. Pull it to the upper chest, elbows close to the body.',
     cautions: ['Leaning far back', 'Pulling with the arms only']
   })

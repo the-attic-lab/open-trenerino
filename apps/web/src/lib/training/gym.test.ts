@@ -30,7 +30,7 @@ describe('the gym side', () => {
     expect(quickOptions(squat([]), prev).map((o) => [o.id, o.sets[0]])).toEqual([['same', { kg: 60, reps: 8 }], ['kg', { kg: 62.5, reps: 8 }], ['reps', { kg: 60, reps: 9 }]]);
   });
   it('counts muscles and recovery, and the plates', () => {
-    expect(muscleLoad([squat([{ reps: 5, done: true }, { reps: 5 }])], 'done')).toEqual({ quads: 1, glutes: 1, adductors: 0.5, lower: 0.5, hams: 0.5 });
+    expect(muscleLoad([squat([{ reps: 5, done: true }, { reps: 5 }])], 'done')).toEqual({ quads: 1, glutes: 1, adductors: 0.5, lower: 0.5, hams: 0.5, calves: 0.5 });
     expect(recovery(history, '2026-11-13').quads).toBe(1);
     expect(plateMath(100, 20)).toEqual({ out: [25, 15], rest: 0 });
     expect(plateMath(61.5, 20).rest).toBe(0.25);
