@@ -5,6 +5,8 @@ import { migrate, pendingMigrations } from '#lib/server/migrate.ts';
 import { backup, scheduleBackups } from '#lib/server/backups.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
 import { SESSION_COOKIE, SESSION_DAYS, sessionUser } from '#lib/server/session.ts';
+import { dbStarting, whileStarting } from '#lib/server/db.ts';
+import { tFor } from '#lib/i18n/index.ts';
 import { CORS_HEADERS, isCorsPath, isMcpPath } from '#lib/mcp/paths.js';
 
 /** The database is copied and brought up to date before the first request; then a copy every day. */
@@ -35,7 +37,18 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   const sid = event.cookies.get(SESSION_COOKIE);
-  const session = path === '/healthz' ? null : await sessionUser(sid);
+  let session: Awaited<ReturnType<typeof sessionUser>>;
+  try {
+    session = path === '/healthz' ? null : await whileStarting(() => sessionUser(sid));
+  } catch (e) {
+    if (!dbStarting(e)) throw e;
+    // Postgres is still starting (after a restart of the NAS, an update): say so instead of an error page.
+    const lang = pickLanguage(null, event.cookies.get(LANG_COOKIE), event.request.headers.get('accept-language'), process.env.LANGUAGE);
+    return new Response(tFor(lang)('The database is starting. Try again in a moment.'), {
+      status: 503,
+      headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '10' }
+    });
+  }
   event.locals.user = session?.user ?? null;
   if (session?.renewed && sid)
     event.cookies.set(SESSION_COOKIE, sid, { path: '/', httpOnly: true, sameSite: 'lax', secure: event.url.protocol === 'https:', maxAge: SESSION_DAYS * 24 * 3600 });
@@ -60,6 +73,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 export const handleError: HandleServerError = ({ kind, error: e, event }) => {
   // error(...) thrown on purpose and SvelteKit's own (404, ...) keep their message.
   if (kind !== 'unknown') return;
+  if (dbStarting(e)) {
+    console.error(`[error] ${new Date().toISOString()} ${event.request.method} ${event.url.pathname}: the database is starting (${(e as Error).message})`);
+    return { message: tFor(event.locals.lang ?? 'en')('The database is starting. Try again in a moment.') };
+  }
   const id = randomBytes(4).toString('hex');
   const err = e instanceof Error ? e : new Error(String(e));
   console.error(`[error] ${new Date().toISOString()} ${id} ${event.request.method} ${event.url.pathname}: ${err.message}\n${err.stack ?? ''}`);

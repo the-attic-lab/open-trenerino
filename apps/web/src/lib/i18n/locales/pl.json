@@ -1970,5 +1970,6 @@
   "Stop the clock": "Zatrzymaj",
   "Rest after a set": "Przerwa po serii",
   "Not done yet": "Jeszcze nie zrobiona",
-  "Undo": "Cofnij"
+  "Undo": "Cofnij",
+  "The database is starting. Try again in a moment.": "Baza danych się uruchamia. Spróbuj za chwilę."
 }
