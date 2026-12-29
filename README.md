@@ -56,7 +56,7 @@ The coach is the AI you already use: Claude, ChatGPT, Gemini or another model co
 With [Docker](https://docs.docker.com/get-started/get-docker/) on your computer, in an empty folder:
 
 ```bash
-curl -fsSLO https://github.com/open-trenerino/open-trenerino/releases/latest/download/compose.yml
+curl -fsSLO https://github.com/the-attic-lab/open-trenerino/releases/latest/download/compose.yml
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
 docker compose up -d
 ```
@@ -76,7 +76,7 @@ You need a computer or NAS with [Docker](https://docs.docker.com/get-started/get
 2. Download the Compose file of the newest version:
 
    ```bash
-   curl -fsSLO https://github.com/open-trenerino/open-trenerino/releases/latest/download/compose.yml
+   curl -fsSLO https://github.com/the-attic-lab/open-trenerino/releases/latest/download/compose.yml
    ```
 
 3. Give the database a password of its own. Do it once, before the first start:
@@ -147,7 +147,7 @@ Moving from the earlier Assistant: [docs/import.md](docs/import.md).
 ### From the code
 
 ```bash
-git clone https://github.com/open-trenerino/open-trenerino.git opentrenerino
+git clone https://github.com/the-attic-lab/open-trenerino.git opentrenerino
 cd opentrenerino
 docker compose up -d --build
 ```

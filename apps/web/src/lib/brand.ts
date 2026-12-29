@@ -5,4 +5,4 @@
 export const NAME = 'OpenTrenerino';
 /** Lower case, for the database, the cookie prefix, the Docker image and the CLI. */
 export const SLUG = 'opentrenerino';
-export const REPOSITORY = 'https://github.com/open-trenerino/open-trenerino';
+export const REPOSITORY = 'https://github.com/the-attic-lab/open-trenerino';

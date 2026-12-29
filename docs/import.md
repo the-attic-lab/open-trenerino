@@ -7,7 +7,7 @@ The earlier self-hosted Assistant kept training in its `training` extension and 
 2. In the earlier Assistant's folder, export its data (a text file with one row a line):
 
    ```bash
-   curl -fsSLO https://raw.githubusercontent.com/open-trenerino/open-trenerino/main/apps/web/scripts/export-assistant.sql
+   curl -fsSLO https://raw.githubusercontent.com/the-attic-lab/open-trenerino/main/apps/web/scripts/export-assistant.sql
    docker compose exec -T db psql -U assistant -d assistant -qtA < export-assistant.sql > assistant-export.ndjson
    ```
 

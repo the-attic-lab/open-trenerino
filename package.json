@@ -4,7 +4,7 @@
   "private": true,
   "description": "Self-hosted training coach: plans, workouts, running and health data from Garmin, Strava and Withings, with an AI coach of your choice over MCP",
   "license": "AGPL-3.0-only",
-  "repository": "github:open-trenerino/open-trenerino",
+  "repository": "github:the-attic-lab/open-trenerino",
   "engines": {
     "node": ">=24"
   },
