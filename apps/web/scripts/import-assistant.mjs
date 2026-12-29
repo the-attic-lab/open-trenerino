@@ -8,7 +8,6 @@
  *
  * Without --map, a single earlier profile goes to the single account (or to the administrator's).
  */
-import { createInterface } from 'node:readline';
 import postgres from 'postgres';
 
 /** The tables in the order their foreign keys need, and the column that names the person in the export. */
@@ -32,6 +31,23 @@ export const TABLES = [
   'health.garmin_profile'
 ];
 const BATCH = 200;
+/** A batch also ends at this many bytes of input: activity streams are large rows, and the app and the database run in small containers. */
+const BATCH_BYTES = 4_000_000;
+
+/**
+ * The lines of a stream, read only as fast as they are used (readline's iterator reads ahead without limit,
+ * which fills the memory when the input is a large export).
+ * @param {AsyncIterable<Buffer | string>} input
+ */
+export async function* lines(input) {
+  let rest = '';
+  for await (const chunk of input) {
+    const parts = (rest + chunk.toString()).split('\n');
+    rest = parts.pop() ?? '';
+    for (const l of parts) yield l.replace(/\r$/, '');
+  }
+  if (rest) yield rest;
+}
 
 /** @param {string[]} argv */
 export function parseArgs(argv) {
@@ -110,6 +126,7 @@ async function main() {
     let table = '';
     /** @type {Record<string, unknown>[]} */
     let batch = [];
+    let bytes = 0;
     /** @type {Record<string, { read: number, added: number }>} */
     const counts = {};
     const flush = async () => {
@@ -117,6 +134,7 @@ async function main() {
       const cols = Object.keys(batch[0]);
       const rows = batch;
       batch = [];
+      bytes = 0;
       counts[table] ??= { read: 0, added: 0 };
       counts[table].read += rows.length;
       if (dry) return;
@@ -125,7 +143,7 @@ async function main() {
       counts[table].added += res.length;
     };
 
-    for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
+    for await (const line of lines(process.stdin)) {
       if (!line.trim()) continue;
       let row;
       try {
@@ -151,7 +169,8 @@ async function main() {
         for (const c of jsonCols.get(table) ?? []) if (mapped[c] !== undefined && mapped[c] !== null) mapped[c] = sql.json(/** @type {any} */ (mapped[c]));
         if (batch.length && Object.keys(batch[0]).join() !== Object.keys(mapped).join()) await flush();
         batch.push(mapped);
-        if (batch.length >= BATCH) await flush();
+        bytes += line.length;
+        if (batch.length >= BATCH || bytes >= BATCH_BYTES) await flush();
       }
     }
     await flush();
