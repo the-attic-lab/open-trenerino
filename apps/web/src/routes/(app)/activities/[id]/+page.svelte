@@ -54,7 +54,7 @@
 </script>
 
 
-<PageHead title={a.name ?? t(sportLabel(a.sport))} sub={[t(sportLabel(a.sport)), x.location, when].filter(Boolean).join(' · ')} back={{ href: '/health', label: t('Training & Health Data') }}>
+<PageHead title={a.name ?? t(sportLabel(a.sport))} sub={[t(sportLabel(a.sport)), x.location, when].filter(Boolean).join(' · ')} back={{ href: '/activities', label: t('Activities') }}>
   {#snippet actions()}
     {#if data.prev}<a class="btn btn-icon" href="/activities/{data.prev}" rel="prev" aria-label={t('Older')}><Icon name="back" size={20} /></a>{/if}
     {#if data.next}<a class="btn btn-icon" href="/activities/{data.next}" rel="next" aria-label={t('Newer')}><Icon name="forward" size={20} /></a>{/if}

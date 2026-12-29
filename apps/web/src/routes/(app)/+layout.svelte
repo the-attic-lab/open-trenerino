@@ -59,8 +59,10 @@
       {#if head.back}
         <a class="back" href={head.back.href}><Icon name="back" size={16} /><span>{head.back.label}</span></a>
       {/if}
-      <h1 title={head.title}>{head.title}{#if head.view}<span class="view">{` / ${head.view}`}</span>{/if}</h1>
-      {#if head.sub}<p class="sub">{head.sub}</p>{/if}
+      <div class="line">
+        <h1 title={head.title}>{head.title}{#if head.view}<span class="view">{` / ${head.view}`}</span>{/if}</h1>
+        {#if head.sub}<p class="sub">{head.sub}</p>{/if}
+      </div>
     </div>
   </header>
 
@@ -323,17 +325,30 @@
       justify-content: center;
       text-decoration: none;
     }
+    /* The way back over the title, both centred in the band; the details after the title, on one line. */
     .title {
       display: flex;
-      align-items: baseline;
-      gap: var(--space-3);
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
       padding-left: var(--space-6);
       max-width: none;
     }
+    .line {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      min-width: 0;
+    }
     .back {
-      margin: 0;
+      align-self: flex-start;
+      margin: 0 0 1px -3px;
       min-height: 0;
-      flex: none;
+      font-size: var(--text-sm);
+      line-height: 1.2;
+    }
+    .back:hover {
+      color: var(--on-neon);
     }
     h1 {
       font-size: var(--text-lg);
@@ -343,7 +358,12 @@
       flex: 0 1 auto;
     }
     .sub {
+      flex: 0 1 auto;
+      min-width: 0;
       margin: 0;
+      color: var(--on-neon);
+      opacity: 0.85;
+      font-size: var(--text-sm);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
