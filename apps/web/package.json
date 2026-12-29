@@ -26,7 +26,7 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.2.8",
+    "@fontsource-variable/geist": "^6.0.1",
     "postgres": "^4.1.1"
   },
   "imports": {
