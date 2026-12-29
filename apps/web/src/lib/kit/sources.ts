@@ -55,6 +55,8 @@ export interface SourceStatus {
   sync?: SourceSync;
   /** Up to 6 small numbers: "Activities 412", "Data since 2 Mar 2021". */
   facts?: SourceFact[];
+  /** Days with data month by month (YYYY-MM, oldest first): the card draws them as a timeline. */
+  coverage?: { month: string; days: number }[];
   actions?: SourceAction[];
 }
 
@@ -140,6 +142,14 @@ export function normalizeSources(v: unknown): SourceStatus[] {
         .filter((f): f is SourceFact => !!f.label && !!f.value)
         .slice(0, SOURCE_LIMITS.facts);
       if (facts.length) src.facts = facts;
+    }
+    if (Array.isArray(s.coverage)) {
+      const coverage = s.coverage
+        .filter(isObj)
+        .filter((m) => typeof m.month === 'string' && /^\d{4}-\d{2}$/.test(m.month) && typeof m.days === 'number')
+        .map((m) => ({ month: m.month as string, days: Math.max(0, Math.min(31, Math.round(m.days as number))) }))
+        .slice(-600);
+      if (coverage.length) src.coverage = coverage;
     }
     if (Array.isArray(s.actions)) {
       const ids = new Set<string>();

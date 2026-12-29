@@ -10,6 +10,8 @@ const base: SyncOverview = {
   serviceAt: '2026-11-09T11:59:58Z',
   nextRunAt: null,
   historyTo: null,
+  historyEnded: false,
+  months: [{ month: '2026-10', days: 2 }, { month: '2026-11', days: 7 }],
   firstDay: '2026-11-03',
   days: 7,
   activities: 4,
@@ -73,19 +75,23 @@ describe('garminSource', () => {
     expect(s.command).toBeUndefined();
     expect(s.actions).toBeUndefined();
   });
-  it('reports the oldest data and offers a history fetch two years back', () => {
+  it('reports the oldest data here, and the whole history to fetch while its start is not found', () => {
     const s = garminSource(base, '2026-11-09');
-    expect(s.facts?.[0]).toEqual({ label: 'Data since', value: '30 Oct 2026' });
-    const older = s.actions?.find((a) => a.id === 'fetch-older');
-    expect(older?.date?.default).toBe('2024-11-09');
-    expect(older?.date?.max).toBe('2026-11-09');
-    expect(older?.disabled).toBe(false);
+    expect(s.facts?.slice(0, 2)).toEqual([
+      { label: 'Data here since', value: '30 Oct 2026' },
+      { label: 'On Garmin since', value: 'not checked yet' }
+    ]);
+    expect(s.coverage).toEqual(base.months);
+    expect(s.actions?.map((a) => a.id)).toEqual(['sync-now', 'sync-all']);
   });
-  it('offers only days before the history already checked', () => {
-    const s = garminSource({ ...base, historyTo: '2021-11-10' }, '2026-11-09', NOW);
-    const older = s.actions?.find((a) => a.id === 'fetch-older');
-    expect(older?.date?.default).toBe('2020-11-10');
-    expect(older?.date?.max).toBe('2021-11-09');
+  it('once the history fetch found the start, gives its day and no longer offers it', () => {
+    const s = garminSource({ ...base, historyEnded: true }, '2026-11-09', NOW);
+    expect(s.facts?.[1]).toEqual({ label: 'On Garmin since', value: '30 Oct 2026' });
+    expect(s.actions?.map((a) => a.id)).toEqual(['sync-now']);
+  });
+  it('calls a fetch back to 2000 the whole history', () => {
+    const q = describeSync({ ...base, pending: { kind: 'backfill', since: '2000-01-01', started: false, requestedAt: new Date(NOW - 1000).toISOString() } }, NOW);
+    expect(q.label).toBe('History fetch (whole history) starts soon');
   });
   it('blocks the buttons while a request waits, frees them when the service is gone', () => {
     const queued = garminSource({ ...base, pending: waiting(10_000) }, '2026-11-09', NOW);

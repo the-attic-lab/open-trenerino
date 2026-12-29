@@ -23,11 +23,18 @@ export interface SyncOverview {
   nextRunAt: string | null;
   /** How far back the daily metrics have been fetched (backfill frontier). */
   historyTo: string | null;
+  /** The history fetch reached a year with nothing before the oldest data: Garmin has nothing older. */
+  historyEnded: boolean;
+  /** Days with any data, month by month (YYYY-MM), oldest first. */
+  months: { month: string; days: number }[];
   firstDay: string | null;
   days: number;
   activities: number;
   firstActivity: string | null;
 }
+
+/** "Fetch the whole history" asks back to this day; the fetch stops at a year with nothing. */
+export const WHOLE = '2000-01-01';
 
 /** A running pass that has not reported for this long was cut off. */
 export const STALE_MS = 15 * 60_000;
@@ -90,7 +97,7 @@ export function describeSync(o: SyncOverview, now: number, t: Translate = EN): S
       ...base,
       state: 'running',
       progress: r!.progress,
-      label: r!.kind === 'backfill' && r!.since ? t('{label} (back to {day})', { label, day: day(r!.since) }) : label
+      label: r!.kind === 'backfill' && r!.since && r!.since > WHOLE ? t('{label} (back to {day})', { label, day: day(r!.since) }) : label
     };
   }
   if (isStuck(o, now)) return { ...base, state: 'failed', error: t(STUCK_TEXT) };
@@ -102,7 +109,7 @@ export function describeSync(o: SyncOverview, now: number, t: Translate = EN): S
       label:
         o.pending.kind !== 'backfill'
           ? t('Sync starts soon')
-          : o.pending.since
+          : o.pending.since && o.pending.since > WHOLE
             ? t('History fetch back to {day} starts soon', { day: day(o.pending.since) })
             : t('History fetch (whole history) starts soon')
     };
@@ -110,10 +117,6 @@ export function describeSync(o: SyncOverview, now: number, t: Translate = EN): S
   if (r && r.status === 'failed') return { ...base, state: 'failed', error: errorText(r.error ?? 'failed', t) };
   if (r && r.status === 'running') return { ...base, state: 'failed', error: errorText('interrupted', t) };
   return { ...base, state: 'idle', label: r?.status === 'partial' ? t('Last pass skipped some data; it retries next time.') : undefined };
-}
-
-function olderDefault(o: SyncOverview, today: string): string {
-  return o.historyTo ? shiftYears(o.historyTo.slice(0, 10), 1) : shiftYears(today, 2);
 }
 
 export function garminSource(o: SyncOverview, today: string, now = Date.now(), t: Translate = EN): SourceStatus {
@@ -131,23 +134,22 @@ export function garminSource(o: SyncOverview, today: string, now = Date.now(), t
   if (o.account?.connectedAt) src.account = t('Connected on {day}', { day: day(o.account.connectedAt) });
   const from = [o.firstDay, o.firstActivity].filter((d): d is string => !!d).sort()[0];
   src.facts = [
-    { label: t('Data since'), value: from ? day(from) : t('nothing yet') },
+    { label: t('Data here since'), value: from ? day(from) : t('nothing yet') },
+    { label: t('On Garmin since'), value: o.historyEnded && from ? day(from) : t('not checked yet') },
     { label: t('Days with data'), value: o.days.toLocaleString(t.locale) },
     { label: t('Activities'), value: o.activities.toLocaleString(t.locale) }
   ];
-  if (o.historyTo) src.facts.push({ label: t('History checked back to'), value: day(o.historyTo) });
+  if (o.months.length) src.coverage = o.months;
   const busy = isRunning(o, now) || (!!o.pending && !isStuck(o, now));
   const off = busy || state !== 'connected';
-  const why = busy ? t('Wait for the current sync to finish.') : undefined;
-  src.actions = [
-    { id: 'sync-now', label: t('Sync now'), disabled: off, help: why },
-    {
-      id: 'fetch-older',
-      label: t('Fetch older data'),
-      date: { label: t('Back to'), default: olderDefault(o, today), min: '2000-01-01', max: olderLimit(o, today) },
+  src.actions = [{ id: 'sync-now', label: t('Sync now'), disabled: off, help: busy ? t('Wait for the current sync to finish.') : undefined }];
+  // Until the fetch has found where the Garmin history begins, the whole of it can be asked for.
+  if (!o.historyEnded)
+    src.actions.push({
+      id: 'sync-all',
+      label: t('Fetch the whole history'),
       disabled: off,
-      help: busy ? undefined : t('Sleep, HRV, Body Battery and the other daily data, weight and activities. Already fetched days are skipped.')
-    }
-  ];
+      help: busy ? undefined : t('Goes back until a year without any data: there your Garmin history begins. Days already here are skipped.')
+    });
   return src;
 }

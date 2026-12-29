@@ -70,6 +70,27 @@ def test_backfill_walks_back_and_saves_frontier():
     out = eng.backfill_metrics("alex", since=TODAY - dt.timedelta(days=70))
     assert out["chunks"] == 3 and store.cursor["metricsBackfilledTo"] == "2026-08-25"
     assert store.cursor["metricsComplete"] is True
+    assert "historyEnded" not in store.cursor  # stopped at the asked day, not at the start of the history
+
+
+class OnlySince(FakeGarmin):
+    """Data from a first day on; nothing before it."""
+
+    def __init__(self, first):
+        super().__init__()
+        self.first = first
+
+    def get_metric_range(self, p, name, start, end):
+        days = super().get_metric_range(p, name, max(start, self.first), end)["days"] if end >= self.first else []
+        return {"days": days}
+
+
+def test_backfill_finds_where_the_history_begins():
+    store = FakeStore()
+    eng = Engine(OnlySince(dt.date(2025, 6, 1)), store, today=TODAY)
+    eng.backfill_metrics("alex", since=dt.date(2000, 1, 1))
+    assert store.cursor["historyEnded"] is True
+    assert store.cursor["metricsBackfilledTo"] < "2024-07-01"
 
 
 def test_progress_only_moves_forward_and_names_each_phase():

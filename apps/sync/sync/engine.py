@@ -248,5 +248,8 @@ class Engine:
             self.s.set_cursor(profile, cursor)
             log.info("backfill %s: %s..%s, %d day-readings", profile, start, end, got)
         cursor["metricsComplete"] = True
+        if empty >= EMPTY_CHUNKS_STOP:
+            # A year of nothing before the oldest data: that is where the Garmin history begins.
+            cursor["historyEnded"] = True
         self.s.set_cursor(profile, cursor)
         return {"chunks": chunks, "readings": present, "to": frontier.isoformat()}

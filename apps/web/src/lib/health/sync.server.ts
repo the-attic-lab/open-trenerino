@@ -6,7 +6,7 @@ const iso = (v: unknown): string | null => (v instanceof Date ? v.toISOString() 
 const day = (v: unknown): string | null => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? null : String(v).slice(0, 10));
 
 export async function syncOverview(sql: Sql, profileId: string): Promise<SyncOverview> {
-  const [[account], [run], [lastOk], [pending], [state], [cov]] = await Promise.all([
+  const [[account], [run], [lastOk], [pending], [state], [cov], months] = await Promise.all([
     sql`SELECT status, connected_at, checked_at FROM health.connected_accounts WHERE user_id = ${profileId} AND source = 'garmin'`,
     sql`SELECT kind, status, started_at, finished_at, error, progress, phase, heartbeat_at, since
         FROM health.sync_runs WHERE user_id = ${profileId} ORDER BY started_at DESC LIMIT 1`,
@@ -19,7 +19,12 @@ export async function syncOverview(sql: Sql, profileId: string): Promise<SyncOve
           (SELECT min(day) FROM health.synced_metric_days WHERE user_id = ${profileId} AND has_value) AS first_day,
           (SELECT count(DISTINCT day)::int FROM health.synced_metric_days WHERE user_id = ${profileId} AND has_value) AS days,
           (SELECT count(*)::int FROM health.synced_activities WHERE user_id = ${profileId}) AS activities,
-          (SELECT min(start_time_local) FROM health.synced_activities WHERE user_id = ${profileId}) AS first_activity`
+          (SELECT min(start_time_local) FROM health.synced_activities WHERE user_id = ${profileId}) AS first_activity`,
+    // Days with any data (a daily metric or an activity), month by month: the timeline of the card.
+    sql`SELECT to_char(date_trunc('month', d), 'YYYY-MM') AS month, count(*)::int AS days FROM (
+          SELECT day AS d FROM health.synced_metric_days WHERE user_id = ${profileId} AND has_value
+          UNION SELECT left(start_time_local, 10)::date FROM health.synced_activities WHERE user_id = ${profileId}
+        ) x GROUP BY 1 ORDER BY 1`
   ]);
   const cursor = (state?.cursor ?? {}) as Record<string, unknown>;
   return {
@@ -44,6 +49,8 @@ export async function syncOverview(sql: Sql, profileId: string): Promise<SyncOve
     serviceAt: iso(account?.checked_at),
     nextRunAt: typeof cursor.nextRunAt === 'string' ? cursor.nextRunAt : null,
     historyTo: typeof cursor.metricsBackfilledTo === 'string' ? cursor.metricsBackfilledTo : null,
+    historyEnded: cursor.historyEnded === true,
+    months: months.map((m) => ({ month: String(m.month), days: Number(m.days) })),
     firstDay: day(cov?.first_day),
     days: cov?.days ?? 0,
     activities: cov?.activities ?? 0,

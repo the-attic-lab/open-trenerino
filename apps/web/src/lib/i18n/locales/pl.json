@@ -1971,5 +1971,12 @@
   "Rest after a set": "Przerwa po serii",
   "Not done yet": "Jeszcze nie zrobiona",
   "Undo": "Cofnij",
-  "The database is starting. Try again in a moment.": "Baza danych się uruchamia. Spróbuj za chwilę."
+  "The database is starting. Try again in a moment.": "Baza danych się uruchamia. Spróbuj za chwilę.",
+  "Fetching the whole history: it starts within a few seconds and can take an hour or more.": "Pobieram całą historię: zacznie się za kilka sekund i może potrwać godzinę albo dłużej.",
+  "Data here since": "Dane tutaj od",
+  "On Garmin since": "Na Garminie od",
+  "not checked yet": "nie sprawdzono",
+  "Fetch the whole history": "Pobierz całą historię",
+  "Goes back until a year without any data: there your Garmin history begins. Days already here are skipped.": "Cofa się aż do roku bez żadnych danych: tam zaczyna się Twoja historia na Garminie. Dni, które już tu są, pomija.",
+  "Days with data, month by month": "Dni z danymi, miesiąc po miesiącu"
 }

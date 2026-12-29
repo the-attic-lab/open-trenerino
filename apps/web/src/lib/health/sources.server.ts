@@ -7,7 +7,7 @@ import { todayIn, type ExtSources } from '#lib/kit/index.ts';
 import { providerSource, type Provider } from '#lib/health/connectors.ts';
 import { providerInfo, requestSync, setOption } from '#lib/health/connectors.server.ts';
 import { syncOverview } from '#lib/health/sync.server.ts';
-import { describeSync, garminSource, longDay, olderLimit } from '#lib/health/sync.ts';
+import { describeSync, garminSource, longDay, olderLimit, WHOLE } from '#lib/health/sync.ts';
 
 
 export const sources: ExtSources = {
@@ -37,10 +37,10 @@ export const sources: ExtSources = {
       throw new Error(ctx.t('Unknown action.'));
     }
     if (source !== 'garmin') throw new Error(ctx.t('Unknown account.'));
-    if (action !== 'sync-now' && action !== 'fetch-older') throw new Error(ctx.t('Unknown action.'));
+    if (action !== 'sync-now' && action !== 'fetch-older' && action !== 'sync-all') throw new Error(ctx.t('Unknown action.'));
     const kind = action === 'sync-now' ? 'incremental' : 'backfill';
-    const since = action === 'fetch-older' ? input.date : undefined;
-    if (since) {
+    const since = action === 'fetch-older' ? input.date : action === 'sync-all' ? WHOLE : undefined;
+    if (since && action === 'fetch-older') {
       const o = await ctx.db((sql) => syncOverview(sql, p));
       const limit = olderLimit(o, todayIn());
       if (since > limit) throw new Error(ctx.t('History is already checked back to {day}: pick an earlier day.', { day: longDay(o.historyTo ?? limit, ctx.t.locale) }));
@@ -54,6 +54,8 @@ export const sources: ExtSources = {
     });
     return kind === 'incremental'
       ? ctx.t('Sync queued: it starts within a few seconds.')
-      : ctx.t('Fetching data back to {day}: it starts within a few seconds and can take a while.', { day: longDay(since!, ctx.t.locale) });
+      : action === 'sync-all'
+        ? ctx.t('Fetching the whole history: it starts within a few seconds and can take an hour or more.')
+        : ctx.t('Fetching data back to {day}: it starts within a few seconds and can take a while.', { day: longDay(since!, ctx.t.locale) });
   }
 };
