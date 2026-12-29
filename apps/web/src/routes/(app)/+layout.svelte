@@ -439,7 +439,9 @@
       font-size: var(--text-sm);
       font-weight: 400;
     }
+    /* Always the second column: with the menu hidden there is no side to fill the first one. */
     main {
+      grid-column: 2;
       padding: var(--space-6) var(--pad) var(--space-6);
     }
     main > :global(*:not(.foot)) {
