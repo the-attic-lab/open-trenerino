@@ -110,7 +110,7 @@ PUBLIC_URL=http://<address of the server>:4500
 
 then `docker compose up -d`. Every setting is described in [.env.example](.env.example).
 
-An AI app on the web (claude.ai, ChatGPT) reaches the MCP server from the internet, over `https` on port 443. Only the MCP server needs to be there: port 4501 serves it alone, without any page, so put that port behind Tailscale Funnel or a proxy, set `MCP_PUBLIC_URL` to its address, and the app stays private ([docs/mcp.md](docs/mcp.md)). A program on your computer (Claude Code, Gemini CLI, Codex) needs only the home network and a personal token: [docs/mcp.md](docs/mcp.md). Do not open the port straight to the internet; see [SECURITY.md](SECURITY.md).
+An AI app on the web (claude.ai, ChatGPT) reaches the MCP server from the internet, over `https` on port 443. Only the MCP server needs to be there: port 4501 serves it alone, without any page, so put that port behind Tailscale Funnel or a proxy, set `MCP_PUBLIC_URL` to its address, and the app stays private ([docs/mcp.md](docs/mcp.md)). Or let the app bring Tailscale along as its own machines in your tailnet: [docs/tailscale.md](docs/tailscale.md). A program on your computer (Claude Code, Gemini CLI, Codex) needs only the home network and a personal token: [docs/mcp.md](docs/mcp.md). Do not open the port straight to the internet; see [SECURITY.md](SECURITY.md).
 
 ### When something does not work
 
