@@ -22,7 +22,9 @@ export const calendar: ExtCalendar = {
       const note = [status, line, minutes && !/\bmin\b/.test(line) ? `${minutes} min` : '']
         .filter(Boolean)
         .join(' · ');
-      const base = { id: s.id, done: s.status === 'done', title: s.title, kind: t(SPORT_LABELS[s.sport]), href: `/workout/${s.id}`, ...(note ? { note } : {}) };
+      const distanceM = s.items.reduce((a, i) => a + (i.kind === 'cardio' ? (i.distance_m ?? 0) : 0), 0) || null;
+      const match = { family: s.sport, distanceM, activityRef: s.activity_ref };
+      const base = { id: s.id, done: s.status === 'done', title: s.title, kind: t(SPORT_LABELS[s.sport]), href: `/workout/${s.id}`, match, ...(note ? { note } : {}) };
       if (!s.time_local) return { ...base, start: s.day };
       const start = instantIn(s.day, s.time_local, range.timeZone);
       return { ...base, start: start.toISOString(), end: new Date(start.getTime() + (minutes ?? 60) * 60_000).toISOString() };

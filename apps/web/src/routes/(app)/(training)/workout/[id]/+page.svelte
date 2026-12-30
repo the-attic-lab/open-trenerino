@@ -4,7 +4,7 @@
   import { goto, replaceState } from '$app/navigation';
   import { page } from '$app/state';
   import type { DataOf } from '#lib/kit/index.ts';
-  import { Confirm, Icon, PageHead, Sheet, useT } from '#lib/ui/index.ts';
+  import { Confirm, enhance, Icon, PageHead, Sheet, useT } from '#lib/ui/index.ts';
   import { onMount, tick as settle } from 'svelte';
   import {
     amount,
@@ -565,6 +565,28 @@
 
 <button type="button" class="btn-tinted btn-block" style:margin="4px 0 10px" onclick={() => (sheet = { mode: 'pick' })}>+ {t('Add an exercise or a run')}</button>
 <!-- One Finish: the bar at the top has it while it shows (a plan, a running clock); otherwise it is here. -->
+{#if data.garmin.length}
+  <!-- What Garmin has this day: one card with this workout in the calendar when it is the same one. -->
+  <section class="card garmin-day">
+    <div class="h2">{t('Garmin on this day')}</div>
+    {#each data.garmin as g (g.id)}
+      <form method="POST" action="?/link" use:enhance={() => async ({ update }) => update({ reset: false, invalidateAll: true })} class="gd-row">
+        <input type="hidden" name="other" value={g.id} />
+        <span class="gd-text">
+          <span class="gd-title">{#if g.time}<span class="muted">{`${g.time} `}</span>{/if}{g.title}</span>
+          <span class="muted small">{g.kind === 'activity' ? t('Activity') : t('On the Garmin calendar')}{g.note ? ` · ${g.note}` : ''}{g.joined ? ` · ${t('one card with this workout')}` : ''}</span>
+        </span>
+        {#if g.joined}
+          <button class="btn btn-sm" name="joined" value="false">{t('Separate')}</button>
+        {:else}
+          <button class="btn btn-sm" name="joined" value="true">{t('Join them')}</button>
+        {/if}
+        {#if g.chosen !== null}<button class="btn-plain btn-sm" name="joined" value="auto" title={t('Let the app decide again')}>{t('Undo')}</button>{/if}
+      </form>
+    {/each}
+  </section>
+{/if}
+
 {#if items.length && !(total || live)}
   {#if status === 'done'}
     <button type="button" class="btn-primary btn-lg btn-block" onclick={() => (sheet = { mode: 'summary' })}>{t('Summary')}</button>
@@ -684,3 +706,26 @@
     <button type="button" class="btn-primary btn-lg btn-block" onclick={() => goto(`/?w=${day}`)}>{t('Done')}</button>
   </Sheet>
 {/if}
+
+<style>
+  .garmin-day {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+  }
+  .gd-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--sep);
+  }
+  .gd-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .gd-title {
+    font-weight: 500;
+  }
+</style>

@@ -1,4 +1,6 @@
 import { actionsWithCtx, withCtx } from '#lib/server/ctx.ts';
+import { garminOfDay } from '#lib/server/calendar.ts';
+import { setLink } from '#lib/training/links.server.ts';
 import { error, fail, redirect, todayIn, type Ctx } from '#lib/kit/index.ts';
 import { deleteSessions, doneWorkouts, fullLibrary, insertSession, logSession, plans, saveTemplate, sessionById, templateById, touchTemplate, updateSession } from '#lib/training/db.server.ts';
 import { cleanItems, garminWorkout, isDay, mainSport, sessionProblems, type Session, type SessionInput, type SessionResult, type Status } from '#lib/training/model.ts';
@@ -48,7 +50,8 @@ export const load = withCtx(async ({ params, url }, ctx) => {
       plans: pl.filter((x) => x.state !== 'finished' || x.id === s.plan_id),
       library,
       history,
-      watchable: !!garminWorkout(s)
+      watchable: !!garminWorkout(s),
+      garmin: id === 'new' ? [] : await garminOfDay(ctx, s.id, s.day)
     };
   });
 });
@@ -131,6 +134,13 @@ export const actions = actionsWithCtx({
     if (!name) return fail(400, { error: ctx.t('Give the template a name.') });
     await ctx.db((sql) => saveTemplate(sql, ctx.userId, { name, items: items ?? [] }));
     return { saved: 'template' };
+  },
+  /** This workout and a Garmin entry of its day: one (join), two (part) or as the app sees it (auto). */
+  link: async ({ params, request }, ctx) => {
+    const f = await request.formData();
+    const v = String(f.get('joined') ?? '');
+    const ok = await ctx.db((sql) => setLink(sql, ctx.userId, params.id ?? '', String(f.get('other') ?? ''), v === 'auto' ? null : v === 'true'));
+    return ok ? { linked: true } : fail(400, { error: ctx.t('No such entry.') });
   },
   remove: async ({ params }, ctx) => {
     const s = await ctx.db((sql) => sessionById(sql, ctx.userId, params.id ?? ''));

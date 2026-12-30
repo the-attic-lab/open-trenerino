@@ -44,8 +44,9 @@ export const calendar: ExtCalendar = {
         end: new Date(start.getTime() + Math.max(0, a.duration_s ?? 0) * 1000).toISOString(),
         kind: sport,
         note: [a.distance_m ? km(a.distance_m, t.locale) : '', minutes(a.duration_s)].filter(Boolean).join(' · ') || undefined,
-        href: `/activities/${encodeURIComponent(a.activity_id)}`
-      });
+        href: `/activities/${encodeURIComponent(a.activity_id)}`,
+        match: { family: a.sport, distanceM: a.distance_m }
+      } as CalendarEntry);
     }
     for (const p of plans) {
       const what = p.kind === 'race' ? t('Race') : p.kind === 'note' ? t('Garmin note') : t('Planned workout');
@@ -56,7 +57,8 @@ export const calendar: ExtCalendar = {
         title,
         kind: what,
         note: [p.description?.trim() ?? '', p.distance_m ? km(p.distance_m, t.locale) : '', minutes(p.duration_s)].filter(Boolean).join(' · ') || undefined,
-        href: '/health'
+        href: '/health',
+        match: { family: p.sport, distanceM: p.distance_m }
       };
       if (m) {
         const start = instantIn(p.day, `${m[1]}:${m[2]}`, range.timeZone);

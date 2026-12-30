@@ -7,6 +7,8 @@
 import { todayIn, ToolError, type ExtTool, type ExtensionContext } from '#lib/kit/index.ts';
 import { isPhoto, searchPhotos } from '#lib/training/photos.ts';
 import { keepPhoto } from '#lib/training/photos.server.ts';
+import { setLink } from '#lib/training/links.server.ts';
+import { garminOfDay } from '#lib/server/calendar.ts';
 import {
   customLibrary,
   deleteCustomEntry,
@@ -129,14 +131,38 @@ export const tools: ExtTool[] = [
     name: 'get_session',
     title: 'One workout',
     readOnly: true,
-    description: 'Everything about one workout: plan, items (with sets and blocks), status, logged result, linked activity, on the watch.',
+    description:
+      'Everything about one workout: plan, items (with sets and blocks), status, logged result, linked activity, on the watch, and ' +
+      'garmin_on_day: the Garmin activities ("a:<id>") and Garmin calendar entries ("p:<id>") of its day, each with joined (shown as ' +
+      'this workout, one card in the calendar) and chosen (true/false set by link_entries, null = the app decides).',
     input: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
-    run: (args, ctx) =>
-      ctx.db(async (sql) => {
-        const s = await sessionById(sql, p(ctx), String(args.id));
-        if (!s) throw new ToolError(`No workout ${args.id}.`);
-        return s;
-      })
+    run: async (args, ctx) => {
+      const s = await ctx.db((sql) => sessionById(sql, p(ctx), String(args.id)));
+      if (!s) throw new ToolError(`No workout ${args.id}.`);
+      return { ...s, garmin_on_day: await garminOfDay(ctx, s.id, s.day) };
+    }
+  },
+  {
+    name: 'link_entries',
+    title: 'Join or separate a workout and a Garmin entry',
+    readOnly: false,
+    description:
+      'The calendar shows a workout, the same workout on the Garmin calendar and the activity that did it as one card; the app joins ' +
+      'clear matches by day, title, sport and distance. Join (joined true) or separate (false) a workout and one Garmin entry of its ' +
+      'day ("a:<activity id>" or "p:<Garmin calendar event id>", as get_session lists them), or give it back to the app (null). ' +
+      'Only links: nothing is changed or deleted. Returns the entries of that day as get_session does.',
+    input: {
+      type: 'object',
+      properties: { id: { type: 'string' }, other: { type: 'string', pattern: '^[ap]:.{1,80}$' }, joined: { type: ['boolean', 'null'] } },
+      required: ['id', 'other', 'joined']
+    },
+    run: async (args, ctx) => {
+      const id = String(args.id);
+      const ok = await ctx.db((sql) => setLink(sql, p(ctx), id, String(args.other), (args.joined as boolean | null) ?? null));
+      if (!ok) throw new ToolError(`No workout ${id}, or ${args.other} is not "a:<id>" or "p:<id>".`);
+      const s = await ctx.db((sql) => sessionById(sql, p(ctx), id));
+      return { linked: id, garmin_on_day: s ? await garminOfDay(ctx, id, s.day) : [] };
+    }
   },
   {
     name: 'create_plan',
