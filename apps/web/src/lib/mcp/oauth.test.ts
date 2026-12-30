@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { authServerMetadata, basicAuth, canWrite, escapeHtml, knownScope, pkceMatches, publicBase, redirectHosts, redirectWith, resourceMetadata, scopeFor, sha256, validRedirectUri } from './oauth';
+import { authServerMetadata, basicAuth, canWrite, escapeHtml, knownScope, mcpBase, pkceMatches, publicBase, redirectHosts, redirectWith, resourceMetadata, scopeFor, sha256, validRedirectUri } from './oauth';
 import { isCorsPath, isMcpPath, isOAuthApi } from './paths.js';
 
 describe('mcp oauth', () => {
@@ -38,6 +38,14 @@ describe('mcp oauth', () => {
     const base = 'https://nas.tail1.ts.net:8443';
     expect(resourceMetadata(base)).toMatchObject({ resource: `${base}/mcp`, authorization_servers: [base] });
     expect(authServerMetadata(base)).toMatchObject({ issuer: base, token_endpoint: `${base}/oauth/token`, code_challenge_methods_supported: ['S256'] });
+  });
+  it('puts the MCP server on its public address and leaves the authorize page with the private app', () => {
+    const url = new URL('https://nas.tail1.ts.net:8449/x');
+    expect(mcpBase(url, 'https://nas.tail1.ts.net/')).toBe('https://nas.tail1.ts.net');
+    expect(mcpBase(url, '')).toBe(publicBase(url));
+    const m = authServerMetadata('https://nas.tail1.ts.net', 'https://nas.tail1.ts.net:8449');
+    expect(m.authorization_endpoint).toBe('https://nas.tail1.ts.net:8449/oauth/authorize');
+    expect(m.token_endpoint).toBe('https://nas.tail1.ts.net/oauth/token');
   });
   it('builds the way back and reads basic auth', () => {
     expect(redirectWith('https://x.example/cb?a=1', { code: 'c', state: 's', error: undefined })).toBe('https://x.example/cb?a=1&code=c&state=s');

@@ -6,12 +6,12 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { tFor } from '#lib/i18n/index.ts';
-import { publicBase } from '#lib/mcp/oauth.ts';
+import { mcpBase } from '#lib/mcp/oauth.ts';
 import { createToken, listConnections, recentToolCalls, removeConnection } from '#lib/mcp/oauth.server.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => ({
-  address: `${publicBase(url)}/mcp`,
-  https: publicBase(url).startsWith('https://'),
+  address: `${mcpBase(url)}/mcp`,
+  https: mcpBase(url).startsWith('https://'),
   connections: await listConnections(locals.user!.id),
   calls: await recentToolCalls(locals.user!.id, 20)
 });

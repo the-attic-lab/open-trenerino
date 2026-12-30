@@ -14,12 +14,15 @@ services:
       TZ: ${TZ:-Europe/Warsaw}
       LANGUAGE: ${LANGUAGE:-}
       MCP_REDIRECT_HOSTS: ${MCP_REDIRECT_HOSTS:-}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-}
       SYNC_URL: http://sync:8081
       BACKUPS_KEPT: ${BACKUPS_KEPT:-14}
     volumes:
       - backups:/backups
     ports:
       - '${OPENTRENERINO_BIND:-127.0.0.1}:${OPENTRENERINO_PORT:-4500}:4500'
+      # Only the MCP server and its OAuth, no page: the one port to put on the internet (MCP_PUBLIC_URL).
+      - '127.0.0.1:${OPENTRENERINO_MCP_PORT:-4501}:4501'
     read_only: true
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']

@@ -71,6 +71,19 @@ export function publicBase(url: URL, configured = process.env.PUBLIC_URL ?? ''):
   return url.origin;
 }
 
+/**
+ * The address AI apps reach the MCP server at: MCP_PUBLIC_URL (the public port, server.mjs), else the app's own.
+ * The app itself, and with it the authorize page, may stay private: the browser that allows the app is yours.
+ */
+export function mcpBase(url: URL, configured = process.env.MCP_PUBLIC_URL ?? ''): string {
+  try {
+    if (configured) return new URL(configured).origin;
+  } catch {
+    // a broken MCP_PUBLIC_URL: the app's address
+  }
+  return publicBase(url);
+}
+
 /** RFC 9728: what /mcp is and who issues its tokens. */
 export const resourceMetadata = (base: string) => ({
   resource: `${base}/mcp`,
@@ -80,10 +93,10 @@ export const resourceMetadata = (base: string) => ({
   resource_name: NAME
 });
 
-/** RFC 8414: the endpoints. */
-export const authServerMetadata = (base: string) => ({
+/** RFC 8414: the endpoints. The authorize page is the app's (`app`), the rest where the MCP server is. */
+export const authServerMetadata = (base: string, app = base) => ({
   issuer: base,
-  authorization_endpoint: `${base}/oauth/authorize`,
+  authorization_endpoint: `${app}/oauth/authorize`,
   token_endpoint: `${base}/oauth/token`,
   registration_endpoint: `${base}/oauth/register`,
   revocation_endpoint: `${base}/oauth/revoke`,

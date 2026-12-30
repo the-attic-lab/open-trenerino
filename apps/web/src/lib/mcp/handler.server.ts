@@ -6,7 +6,7 @@
  * starts OAuth.
  */
 import { json } from '@sveltejs/kit';
-import { publicBase } from './oauth';
+import { mcpBase } from './oauth';
 import { verifyBearer } from './oauth.server';
 import { handleBody } from './protocol';
 import { backendFor } from './backend.server';
@@ -19,7 +19,7 @@ async function callerOf(request: Request) {
 }
 
 function unauthorized(url: URL) {
-  const base = publicBase(url);
+  const base = mcpBase(url);
   return json(
     { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Sign in: connect this server through OAuth, or send a personal token.' } },
     { status: 401, headers: { 'www-authenticate': `Bearer resource_metadata="${base}/.well-known/oauth-protected-resource/mcp", scope="mcp:read mcp:write"` } }

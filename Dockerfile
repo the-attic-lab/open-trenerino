@@ -26,6 +26,6 @@ RUN printf '#!/bin/sh\nexec node /app/scripts/cli.mjs "$@"\n' > /usr/local/bin/o
 ARG COMMIT=
 ENV OPENTRENERINO_COMMIT=$COMMIT
 USER node
-EXPOSE 4500
+EXPOSE 4500 4501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD wget -qO- http://127.0.0.1:4500/healthz || exit 1
 CMD ["node", "server.mjs"]

@@ -6,7 +6,17 @@ OpenTrenerino has an MCP server at `/mcp` (Streamable HTTP). Any model that spea
 
 Settings, AI coach shows the address of the server, for example `https://coach.example.org/mcp`.
 
-**An AI app on the web** (claude.ai, ChatGPT): add the address as a custom connector. The app sends you to OpenTrenerino, where you sign in and allow it, read only or also to change plans and workouts. The address must be `https` and reachable from the internet (a proxy with HTTPS, Tailscale Funnel), and `PUBLIC_URL` must be that address. Return addresses of other apps on the web go to `MCP_REDIRECT_HOSTS`.
+**An AI app on the web** (claude.ai, ChatGPT): add the address as a custom connector. The app sends you to OpenTrenerino, where you sign in and allow it, read only or also to change plans and workouts. Return addresses of other apps on the web go to `MCP_REDIRECT_HOSTS`.
+
+The AI app's servers must reach the MCP server over `https` on port 443. The app itself need not be on the internet: port 4501 answers only the MCP server and the OAuth endpoints those servers call (register, token, revoke), never a page. Put that port behind Tailscale Funnel or a proxy, and set `MCP_PUBLIC_URL` to its address. The page where you allow the connection stays at `PUBLIC_URL`, opened in your own browser, so it can stay private (in your tailnet or home network). With Tailscale:
+
+```bash
+echo "MCP_PUBLIC_URL=https://<your machine>.<tailnet>.ts.net" >> .env
+docker compose up -d
+tailscale funnel --bg --https=443 http://127.0.0.1:4501
+```
+
+The connector's address is then `https://<your machine>.<tailnet>.ts.net/mcp` (Settings, AI coach, shows it).
 
 **A program on a computer** (Claude Code, Gemini CLI, Codex): create a token in Settings, AI coach, then for example:
 
