@@ -2052,5 +2052,9 @@
   "one card with this workout": "jedna karta z tym treningiem",
   "Separate": "Rozdziel",
   "Let the app decide again": "Niech aplikacja zdecyduje sama",
-  "Join them": "Połącz"
+  "Join them": "Połącz",
+  "Sign-up": "Rejestracja",
+  "Allow sign-up": "Zezwalaj na rejestrację",
+  "Off: new people join only by an invitation from Household. On: anyone who can open this address can create an account.": "Wyłączone: nowe osoby dołączają tylko przez zaproszenie z zakładki Domownicy. Włączone: każdy, kto otworzy ten adres, może założyć konto.",
+  "Server": "System"
 }

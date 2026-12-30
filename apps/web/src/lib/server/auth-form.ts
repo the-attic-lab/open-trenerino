@@ -4,6 +4,8 @@ import { createLimiter } from './rate-limit';
 import { createSession, SESSION_COOKIE, SESSION_DAYS } from './session';
 
 export const attempts = createLimiter(10, 15 * 60 * 1000);
+/** Per account too: guesses spread over many addresses still stop. */
+export const accountAttempts = createLimiter(20, 15 * 60 * 1000);
 
 export async function signIn(cookies: Cookies, url: URL, userId: string, userAgent: string | null): Promise<void> {
   const id = await createSession(userId, userAgent);

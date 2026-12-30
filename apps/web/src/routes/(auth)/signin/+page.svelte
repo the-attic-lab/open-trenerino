@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance, useT } from '#lib/ui/index.ts';
-  let { form: f } = $props();
+  let { data, form: f } = $props();
   const t = useT();
   const form = $derived(f as { error?: string; email?: string; name?: string } | null);
 </script>
@@ -14,3 +14,4 @@
   {#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
   <button class="btn-primary btn-block">{t('Sign in')}</button>
 </form>
+{#if data.signup}<p class="muted"><a href="/signup">{t('Create an account')}</a></p>{/if}

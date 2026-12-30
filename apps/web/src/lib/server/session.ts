@@ -171,3 +171,18 @@ export const userSetting = {
                ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
   }
 };
+
+/** Settings of the whole server (app.settings), each a JSON value. */
+export async function serverSetting<T>(key: string, fallback: T): Promise<T> {
+  const [r] = await db()<{ value: T }[]>`SELECT value FROM app.settings WHERE key = ${key}`;
+  return r ? r.value : fallback;
+}
+export async function setServerSetting(key: string, value: unknown): Promise<void> {
+  await db()`INSERT INTO app.settings (key, value) VALUES (${key}, ${db().json(value as never)})
+             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
+}
+
+/** Can anyone create an account? On a new server yes (the first becomes the administrator); later only when an administrator allows it. */
+export async function signupOpen(): Promise<boolean> {
+  return (await countUsers()) === 0 || (await serverSetting<{ open?: boolean }>('signup', {})).open === true;
+}

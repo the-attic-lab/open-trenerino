@@ -10,7 +10,9 @@ export const GET = async () => {
     await Promise.race([db()`SELECT 1`, timeout(3000)]);
     return new Response('ok', { headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' } });
   } catch (e) {
-    return new Response(`database: ${e instanceof Error ? e.message : 'down'}`, {
+    // no details for the internet: the log has them
+    console.error(`[healthz] ${e instanceof Error ? e.message : e}`);
+    return new Response('database: down', {
       status: 503,
       headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' }
     });

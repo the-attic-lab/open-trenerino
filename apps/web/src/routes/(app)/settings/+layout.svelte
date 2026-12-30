@@ -9,7 +9,12 @@
     { href: '/settings', label: t('Account') },
     { href: '/settings/connections', label: t('Connections') },
     { href: '/settings/coach', label: t('AI coach') },
-    ...(page.data.user?.role === 'admin' ? [{ href: '/settings/household', label: t('Household') }] : [])
+    ...(page.data.user?.role === 'admin'
+      ? [
+          { href: '/settings/household', label: t('Household') },
+          { href: '/settings/system', label: t('Server') }
+        ]
+      : [])
   ]);
 </script>
 

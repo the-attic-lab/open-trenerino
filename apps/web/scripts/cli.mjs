@@ -15,6 +15,7 @@ const HELP = `opentrenerino <command>
   version                 the version and commit of this image
   users                   the accounts: e-mail, name, role, whether access is withdrawn
   password <e-mail>       a new random password for an account (printed once); its sessions end
+  admin <e-mail> [--off]  make an account an administrator (System settings, Household), or no longer one
   backup                  a copy of the whole database to standard output: ... backup > opentrenerino.dump
   backups                 the daily copies kept in the volume
   restore [name] --yes    replaces the database with a copy from standard input, or with a kept one
@@ -58,6 +59,18 @@ async function main() {
       if (!u) throw new Error(`no account with the e-mail ${email}`);
       await sql`DELETE FROM app.sessions WHERE user_id = ${u.id}`;
       console.log(`New password: ${pass}\nSign in with it and change it in Settings.`);
+      return;
+    }
+    if (cmd === 'admin') {
+      const email = args.find((a) => a !== '--off') ?? '';
+      const role = args.includes('--off') ? 'member' : 'admin';
+      if (role === 'member') {
+        const [{ n }] = await sql`SELECT count(*)::int AS n FROM app.users WHERE role = 'admin' AND disabled_at IS NULL AND lower(email) <> lower(${email})`;
+        if (!n) throw new Error('that is the last administrator: make another one first');
+      }
+      const [u] = await sql`UPDATE app.users SET role = ${role} WHERE lower(email) = lower(${email}) RETURNING email`;
+      if (!u) throw new Error(`no account with the e-mail ${email}`);
+      console.log(role === 'admin' ? `${u.email} is an administrator.` : `${u.email} is no longer an administrator.`);
       return;
     }
     throw new Error(`unknown command ${cmd}\n\n${HELP}`);
