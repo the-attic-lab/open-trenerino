@@ -1,11 +1,18 @@
-# Optional: the app as its own machine in your tailnet, with Tailscale in Docker instead of on the host.
+# Optional: the app as its own machine in your tailnet, https://trenerino.<tailnet>.ts.net, with Tailscale in
+# Docker instead of on the host:
 #   docker compose -f compose.yml -f compose.tailscale.yml up -d
-# Two machines, both inside the app's network (so they reach it at 127.0.0.1):
-#   trenerino      https://trenerino.<tailnet>.ts.net      the app, only in your tailnet
-#   trenerino-mcp  https://trenerino-mcp.<tailnet>.ts.net  the MCP server alone, public (Funnel), for AI apps on the web
-# Without TS_AUTHKEY each prints a login link in its log the first time (docker compose logs tailscale tailscale-mcp).
+# TS_SERVE=tailnet (the default): only your devices in the tailnet reach it.
+# TS_SERVE=funnel: the internet reaches it too (Funnel), the app and its MCP server at /mcp, for AI apps on the web
+# and for devices without Tailscale. Sign-in guards every page then.
+# Without TS_AUTHKEY it prints a login link in its log the first time (docker compose logs tailscale).
 # docs/tailscale.md has the steps.
 services:
+  app:
+    environment:
+      # The visitor's address is the one Tailscale puts in X-Forwarded-For (it replaces any a visitor sent):
+      # the limit of sign-in attempts counts per visitor, not per proxy.
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: '1'
   tailscale:
     image: tailscale/tailscale:v1.106.6
     restart: unless-stopped
@@ -21,27 +28,7 @@ services:
       TS_SERVE_CONFIG: /config/serve.json
     volumes:
       - tailscale:/var/lib/tailscale
-      - ./tailscale/app:/config:ro
-    mem_limit: 128m
-  tailscale-mcp:
-    image: tailscale/tailscale:v1.106.6
-    restart: unless-stopped
-    network_mode: service:app
-    environment:
-      TS_HOSTNAME: ${TS_MCP_HOSTNAME:-trenerino-mcp}
-      TS_AUTHKEY: ${TS_AUTHKEY:-}
-      TS_AUTH_ONCE: 'true'
-      # wait for the login link to be opened instead of starting over with a new link every minute
-      TS_BOOT_TIMEOUT: 24h
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_USERSPACE: 'true'
-      TS_SERVE_CONFIG: /config/serve.json
-      # its own LocalAPI socket and port, beside the other machine in the same network
-      TS_SOCKET: /tmp/tailscaled.sock
-    volumes:
-      - tailscale-mcp:/var/lib/tailscale
-      - ./tailscale/mcp:/config:ro
+      - ./tailscale/${TS_SERVE:-tailnet}:/config:ro
     mem_limit: 128m
 volumes:
   tailscale:
-  tailscale-mcp:

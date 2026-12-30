@@ -29,6 +29,8 @@ const MCP_ONLY = (/** @type {string} */ p) =>
 const MCP_PORT = Number(process.env.MCP_PORT ?? 4501);
 
 const server = createServer((req, res) => {
+  // Behind Tailscale (ADDRESS_HEADER=X-Forwarded-For) a request straight to the port has no such header: its own address then.
+  req.headers['x-forwarded-for'] ??= req.socket.remoteAddress ?? '';
   if (req.method === 'POST' && PUBLIC && OAUTH_API.has(new URL(req.url ?? '/', 'http://local').pathname)) req.headers.origin = PUBLIC;
   handler(req, res);
 });
