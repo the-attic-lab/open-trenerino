@@ -8,3 +8,4 @@
 - Tailscale in Docker (`compose.tailscale.yml`): the app as its own machine, only in the tailnet or open to the internet with Funnel.
 - System settings for administrators: whether anyone may sign up (off once the first account exists); `opentrenerino admin <e-mail>` makes an administrator.
 - Sign-in attempts limited per visitor and per account.
+- Pull to refresh in the app opened from the home screen of a phone: at the top of any page, pull down and let go to load its data again. A running timer and sets not saved yet stay.

@@ -10,6 +10,7 @@
   import '#lib/training/gym.css';
   import { OWN_PHOTOS } from '#lib/training/gym.ts';
   import { Icon, Sheet, useT } from '#lib/ui/index.ts';
+  import PullRefresh from '#lib/ui/PullRefresh.svelte';
   import Logo from '#lib/shell/Logo.svelte';
   import { Head, provideHead } from '#lib/shell/head.svelte.ts';
   import { MENU_COOKIE, nextMenu, PLACES, SETTINGS, placeOf, type MenuState } from '#lib/shell/nav.ts';
@@ -45,6 +46,7 @@
 
 <svelte:head><title>{head.title ? `${head.title} · ` : ''}OpenTrenerino</title></svelte:head>
 
+<PullRefresh />
 <a class="skip" href="#main">{t('Skip to content')}</a>
 <div class="shell" data-menu={menu}>
   <header class="band">
