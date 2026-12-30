@@ -44,10 +44,11 @@ The coach is the AI you already use: Claude, ChatGPT, Gemini or another model co
 
 ### Sums up the year
 
-![Activities, Years: every year of running, then one year on a page, and its few lines copied for Strava](docs/changes/year.webp)
+![Activities, Years: every year in a row, then one year on a page: every day, week by week, the best efforts, for one kind of training or all of them](docs/changes/year.webp)
 
-- Kilometres month by month, the records of the year and personal bests, the firsts, the longest streak of weeks.
-- The gym and health of the year beside the running.
+- Running, cycling, the gym or everything at once, chosen at the top.
+- Every day of the year, week by week, the longest streak of weeks.
+- Best efforts from 400 m to the marathon with personal bests, the firsts.
 - "In a nutshell": a few lines to paste under a run.
 
 ### Shows running and health
