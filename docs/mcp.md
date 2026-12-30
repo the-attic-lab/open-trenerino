@@ -36,7 +36,7 @@ A token is shown once; Settings, AI coach lists the connections, when each was l
 
 `about` says who the connection acts for, whether it may write, the language and the time zone. Then:
 
-- `training__*`: `overview`, plans (`create_plan`, `update_plan`, `set_active_plan`, `delete_plan`), workouts (`list_sessions`, `get_session`, `add_sessions`, `update_session`, `move_sessions`, `log_session`, `delete_sessions`), templates, the exercise library and photos, and `garmin_workout` / `mark_sent` to put a workout on the watch.
+- `training__*`: `overview`, plans (`create_plan`, `update_plan`, `set_active_plan`, `delete_plan`), workouts (`list_sessions`, `get_session`, `add_sessions`, `update_session`, `move_sessions`, `log_session`, `delete_sessions`, `link_entries` to join or separate a workout and a Garmin entry of its day), templates, the exercise library and photos, and `garmin_workout` / `mark_sent` to put a workout on the watch.
 - `health__*`: `overview`, `activities`, `activity` (laps, zones, streams), the Garmin profile and zones, the journal, weight, and writes back to the sources (`send_workout`, `remove_workout`, `edit_activity`, `add_weight`, `copy_weights_to_garmin`, `sync_now`, `writes`).
 
 A read-only connection sees only the reading tools. Every call is logged without its arguments or results.
