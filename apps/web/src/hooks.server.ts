@@ -6,6 +6,7 @@ import { backup, scheduleBackups } from '#lib/server/backups.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
 import { SESSION_COOKIE, SESSION_DAYS, sessionUser } from '#lib/server/session.ts';
 import { dbStarting, whileStarting } from '#lib/server/db.ts';
+import { redirectOk } from '#lib/mcp/oauth.server.ts';
 import { tFor } from '#lib/i18n/index.ts';
 import { CORS_HEADERS, isCorsPath, isMcpPath } from '#lib/mcp/paths.js';
 
@@ -63,11 +64,24 @@ export const handle: Handle = async ({ event, resolve }) => {
     transformPageChunk: ({ html }) => html.replace('<html lang="en">', `<html lang="${event.locals.lang}">`)
   });
   response.headers.set('X-Content-Type-Options', 'nosniff');
+  if (path === '/oauth/authorize') allowRedirectForm(response, event.url.searchParams.get('redirect_uri'));
   if (!response.headers.has('Referrer-Policy')) response.headers.set('Referrer-Policy', 'same-origin');
   if (!response.headers.has('X-Frame-Options')) response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 };
+
+/**
+ * Allow and Deny on the authorize page post to this app, which answers with a redirect to the AI app
+ * (https://claude.ai/api/mcp/auth_callback). Browsers check form-action against that redirect too, so on this page
+ * only, form-action also names the origin of the return address, when it is one an AI app may use.
+ */
+export function allowRedirectForm(response: Response, redirectUri: string | null): void {
+  const csp = response.headers.get('content-security-policy');
+  if (!csp || !redirectOk(redirectUri)) return;
+  const origin = new URL(redirectUri).origin;
+  response.headers.set('content-security-policy', csp.replace(/form-action ([^;]*)/, (_m, v: string) => `form-action ${v.trim()} ${origin}`));
+}
 
 /** An unexpected error: one line in the log with a short code, the same code on the error page. */
 export const handleError: HandleServerError = ({ kind, error: e, event }) => {
