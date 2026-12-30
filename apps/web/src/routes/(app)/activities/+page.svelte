@@ -5,7 +5,7 @@
    */
   import type { DataOf } from '#lib/kit/index.ts';
   import { EmptyState, PageHead, useT } from '#lib/ui/index.ts';
-  import { hms, km, pace, sportLabel } from '#lib/health/format.ts';
+  import { activityViews, hms, km, pace, sportLabel } from '#lib/health/format.ts';
   import { goto } from '$app/navigation';
   import { PACED } from '#lib/health/activity.ts';
   import type { load } from './+page.server';
@@ -46,11 +46,7 @@
 <PageHead
   title={t('Activities')}
   current={data.kind === 'all' ? '/activities' : `/activities?kind=${data.kind}`}
-  views={[
-    { href: '/activities', label: t('All') },
-    { href: '/activities?kind=running', label: t('Running') },
-    { href: '/activities?kind=other', label: t('Other') }
-  ]} />
+  views={activityViews(t)} />
 
 {#if !data.total.n && data.kind === 'all'}
   <section class="card">

@@ -25,3 +25,11 @@ export function pace(distanceM: number | null, durationS: number | null): string
 export function sportLabel(sport: string): string {
   return sport.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 }
+
+/** The views of Activities: all, running, the rest, and the years. */
+export const activityViews = (t: (s: string) => string) => [
+  { href: '/activities', label: t('All') },
+  { href: '/activities?kind=running', label: t('Running') },
+  { href: '/activities?kind=other', label: t('Other') },
+  { href: '/activities/years', label: t('Years') }
+];
