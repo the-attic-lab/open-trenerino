@@ -7,6 +7,7 @@
   import { EmptyState, PageHead, useT } from '#lib/ui/index.ts';
   import { hms, km, pace, sportLabel } from '#lib/health/format.ts';
   import { goto } from '$app/navigation';
+  import { PACED } from '#lib/health/activity.ts';
   import type { load } from './+page.server';
 
   let { data }: { data: DataOf<typeof load> } = $props();
@@ -36,6 +37,9 @@
   const by = (col: Col) => (sort = { col, desc: sort.col === col ? !sort.desc : col === 'date' });
   const aria = (col: Col) => (sort.col === col ? (sort.desc ? 'descending' : 'ascending') : undefined);
   const arrow = (col: Col) => (sort.col === col ? (sort.desc ? ' ↓' : ' ↑') : '');
+  /** Pace for running and walking, speed for the rest (a ride at 2:08 /km reads as nothing). */
+  const paceOrSpeed = (a: (typeof data.rows)[number]) =>
+    PACED.includes(a.sport) ? pace(a.distance_m, a.duration_s) : a.distance_m && a.duration_s ? `${nf((a.distance_m / a.duration_s) * 3.6)} km/h` : null;
   const open = (id: string) => goto(`/activities/${encodeURIComponent(id)}`);
 </script>
 
@@ -83,7 +87,7 @@
             <th aria-sort={aria('name')}><button onclick={() => by('name')}>{t('Activity')}{arrow('name')}</button></th>
             <th class="r" aria-sort={aria('distance')}><button onclick={() => by('distance')}>{t('Distance')}{arrow('distance')}</button></th>
             <th class="r extra" aria-sort={aria('time')}><button onclick={() => by('time')}>{t('Time')}{arrow('time')}</button></th>
-            <th class="r" aria-sort={aria('pace')}><button onclick={() => by('pace')}>{t('Pace')}{arrow('pace')}</button></th>
+            <th class="r extra" aria-sort={aria('pace')}><button onclick={() => by('pace')}>{t('Pace')}{arrow('pace')}</button></th>
             <th class="r extra" aria-sort={aria('hr')}><button onclick={() => by('hr')}>{t('Heart rate')}{arrow('hr')}</button></th>
           </tr>
         </thead>
@@ -91,10 +95,10 @@
           {#each rows as a (a.activity_id)}
             <tr onclick={() => open(a.activity_id)}>
               <td class="nowrap">{day(a.start_time_local)}</td>
-              <td class="name"><a href="/activities/{encodeURIComponent(a.activity_id)}">{a.name?.trim() || t(sportLabel(a.sport))}</a><span class="sub">{t(sportLabel(a.sport))}</span></td>
+              <td class="name"><a href="/activities/{encodeURIComponent(a.activity_id)}">{a.name?.trim() || t(sportLabel(a.sport))}</a><span class="sub">{t(sportLabel(a.sport))}{#if paceOrSpeed(a)}<span class="phone">{` · ${paceOrSpeed(a)}`}</span>{/if}</span></td>
               <td class="r">{a.distance_m ? km(a.distance_m, t.locale) : '–'}</td>
               <td class="r extra">{hms(a.duration_s)}</td>
-              <td class="r">{pace(a.distance_m, a.duration_s) ?? '–'}</td>
+              <td class="r extra">{paceOrSpeed(a) ?? '–'}</td>
               <td class="r extra">{a.avg_hr ?? '–'}</td>
             </tr>
           {/each}
@@ -274,9 +278,15 @@
     gap: var(--space-3);
     margin-top: var(--space-4);
   }
+  .phone {
+    display: none;
+  }
   @media (max-width: 600px) {
     .extra {
       display: none;
+    }
+    .phone {
+      display: inline;
     }
     .table td,
     .table th {

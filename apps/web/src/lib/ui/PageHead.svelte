@@ -110,8 +110,10 @@
     .views :global(.segmented) {
       display: flex;
     }
+    /* Four views fit a 360px phone: less padding, every one shown whole. */
     .views :global(.segmented > a) {
       flex: 1 0 auto;
+      padding: 0 var(--space-2);
     }
     .acts {
       margin-left: 0;

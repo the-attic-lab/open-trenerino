@@ -437,7 +437,7 @@
 <PageHead
   title={shownTitle}
   sub={`${cap(longDay)}${time ? ` · ${time}` : ''}${status === 'done' ? ` · ${t('done')}` : status === 'skipped' ? ` · ${t('skipped')}` : ''}`}
-  back={plan ? { href: `/plans/${plan.id}`, label: plan.name } : { href: `/?w=${day}`, label: t('Training Plans') }}
+  back={plan ? { href: `/plans/${plan.id}`, label: plan.name } : { href: `/?w=${day}`, label: t('Today') }}
   focus={status === 'planned'}>
   {#snippet actions()}<span class="sync muted small" role="status">{sync === 'saving' ? t('Saving…') : sync === 'saved' ? t('Saved') : sync === 'error' ? t('Not saved') : ''}</span>{/snippet}
 </PageHead>

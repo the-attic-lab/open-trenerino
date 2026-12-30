@@ -271,13 +271,15 @@
     font-weight: var(--weight-bold);
     text-transform: capitalize;
   }
+  /* minmax(0, …): a chart never widens its column beyond the page */
   .grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     margin-bottom: var(--space-3);
   }
   .grid.withmap {
-    grid-template-columns: minmax(260px, 2fr) 3fr;
+    grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
     align-items: start;
   }
   section > h2 {
@@ -339,6 +341,7 @@
   }
   .charts {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
   .charts > h2 {
@@ -406,7 +409,7 @@
   }
   @media (max-width: 760px) {
     .grid.withmap {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .withmap .route {
       position: static;

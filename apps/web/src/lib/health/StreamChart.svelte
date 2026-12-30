@@ -158,8 +158,11 @@
   .read {
     font-variant-numeric: tabular-nums;
   }
+  /* The plot takes the width it is given and the chart is drawn to it, never the other way round. */
   .plot {
     width: 100%;
+    min-width: 0;
+    overflow: hidden;
     touch-action: pan-y;
   }
   svg {
