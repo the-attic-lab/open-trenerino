@@ -73,6 +73,13 @@
           <a href={p.href} aria-current={here === p ? 'page' : undefined} title={menu === 'icons' ? t(p.label) : undefined}>
             <Icon name={p.icon} size={20} /><span class="name">{t(p.label)}</span>
           </a>
+          {#if here === p && p.views && menu === 'full'}
+            <ul class="sub">
+              {#each p.views as v (v.href)}
+                <li><a href={v.href} aria-current={v.on(page.url.pathname, page.url.searchParams) ? 'true' : undefined}>{t(v.label)}</a></li>
+              {/each}
+            </ul>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -415,6 +422,23 @@
     }
     .side a[aria-current='page'] :global(svg) {
       color: var(--accent);
+    }
+    /* The views of the open place, under it. */
+    .sub {
+      gap: 0;
+      margin: 2px 0 6px;
+      padding-left: 34px;
+    }
+    .side .sub a {
+      min-height: 34px;
+      padding: 0 var(--space-3);
+      color: var(--ink-2);
+      font-size: var(--text-md);
+    }
+    .side .sub a[aria-current='true'] {
+      color: var(--ink);
+      font-weight: 500;
+      background: rgb(255 255 255 / 0.6);
     }
     .shell[data-menu='icons'] .name {
       position: absolute;
