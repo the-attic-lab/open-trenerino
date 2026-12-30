@@ -11,7 +11,7 @@ export async function ensureEfforts(sql: Sql, userId: string): Promise<void> {
     const rows = await sql<{ activity_id: string; streams: Record<string, unknown>; distance_m: number | null }[]>`
       SELECT s.activity_id, s.streams, a.distance_m FROM health.synced_activity_streams s
       JOIN health.synced_activities a ON a.user_id = s.user_id AND a.activity_id = s.activity_id
-      WHERE s.user_id = ${userId} AND a.sport = ANY(${RUN_SPORTS}) AND s.efforts_v IS DISTINCT FROM ${EFFORTS_V}
+      WHERE s.user_id = ${userId} AND a.sport = ANY(${RUN_SPORTS}) AND (s.efforts IS NULL OR s.efforts_v IS DISTINCT FROM ${EFFORTS_V})
       LIMIT 20`;
     if (!rows.length) return;
     for (const r of rows) {
