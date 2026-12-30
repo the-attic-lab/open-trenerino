@@ -65,8 +65,11 @@
   });
   // on a phone the grid scrolls: it opens at the end of the year, the recent weeks
   let daysWrap = $state<HTMLElement>();
+  // the squares grow to fill the card, from 8 to 16 px; below that the grid scrolls
+  let wrapW = $state(0);
+  const cell = $derived(wrapW ? Math.max(8, Math.min(16, Math.floor((wrapW - 28) / grid.length) - 3)) : 12);
   $effect(() => {
-    if (daysWrap) daysWrap.scrollLeft = daysWrap.scrollWidth;
+    if (daysWrap && cell) daysWrap.scrollLeft = daysWrap.scrollWidth;
   });
   const level = (min: number) => (min <= 0 ? 0 : min < 30 ? 1 : min < 60 ? 2 : min < 90 ? 3 : 4);
   const weekday = (k: number) => new Date(Date.UTC(2026, 0, 5 + k)).toLocaleDateString(t.locale, { weekday: 'short', timeZone: 'UTC' });
@@ -158,68 +161,71 @@
     {#if data.streak.from && data.streak.to}<p class="line">{t('from {from} to {to}', { from: withYear(data.streak.from), to: withYear(data.streak.to) })}</p>{/if}
   </section>
 
-  <section class="card wide">
-    <h2>{t('Every day of the year')}</h2>
-    <div class="days-wrap" bind:this={daysWrap}>
-      <div class="days" role="img" aria-label={t('{n} days with training', { n: activeDays })}>
-        <div class="wd">{#each [0, 2, 4] as k (k)}<span style:grid-row={k + 2}>{weekday(k)}</span>{/each}</div>
-        {#each grid as col, ci (ci)}
-          <div class="col">
-            <span class="ml">{#if col.some((c) => c.inYear && c.day.endsWith('-01') ) || ci === 0}{shortM(Number((col.find((c) => c.inYear && c.day.endsWith('-01')) ?? col.find((c) => c.inYear) ?? col[0]).day.slice(5, 7)) - 1)}{/if}</span>
-            {#each col as c (c.day)}<span class="d l{c.inYear ? level(c.min) : 'x'}" title={c.inYear ? `${dayLong(c.day, t.locale)}: ${c.min} min` : undefined}></span>{/each}
+  <div class="split" class:alone={!data.records.length}>
+    <div class="stack">
+      <section class="card">
+        <h2>{t('Every day of the year')}</h2>
+        <div class="days-wrap" bind:this={daysWrap} bind:clientWidth={wrapW} style:--c="{cell}px">
+          <div class="days" role="img" aria-label={t('{n} days with training', { n: activeDays })}>
+            <div class="wd">{#each [0, 2, 4] as k (k)}<span style:grid-row={k + 2}>{weekday(k)}</span>{/each}</div>
+            {#each grid as col, ci (ci)}
+              <div class="col">
+                <span class="ml">{#if col.some((c) => c.inYear && c.day.endsWith('-01') ) || ci === 0}{shortM(Number((col.find((c) => c.inYear && c.day.endsWith('-01')) ?? col.find((c) => c.inYear) ?? col[0]).day.slice(5, 7)) - 1)}{/if}</span>
+                {#each col as c (c.day)}<span class="d l{c.inYear ? level(c.min) : 'x'}" title={c.inYear ? `${dayLong(c.day, t.locale)}: ${c.min} min` : undefined}></span>{/each}
+              </div>
+            {/each}
           </div>
-        {/each}
-      </div>
-    </div>
-    <div class="legend"><span>{t('Less')}</span>{#each [0, 1, 2, 3, 4] as l (l)}<span class="d l{l}"></span>{/each}<span>{t('More')}</span></div>
-  </section>
-
-  <section class="card wide">
-    <div class="head">
-      <h2>{period === 'week' ? t('Week by week') : t('Month by month')}</h2>
-      <div class="switches">
-        {#if byDistance}
-          <div class="segmented small" role="group" aria-label={t('What to show')}>
-            <button type="button" aria-pressed={measure === 'distance'} onclick={() => (measure = 'distance')}>{t('Distance')}</button>
-            <button type="button" aria-pressed={measure === 'time'} onclick={() => (measure = 'time')}>{t('Time')}</button>
-            <button type="button" aria-pressed={measure === 'elevation'} onclick={() => (measure = 'elevation')}>{t('Elevation gain')}</button>
-          </div>
-        {/if}
-        <div class="segmented small" role="group" aria-label={t('Period')}>
-          <button type="button" aria-pressed={period === 'week'} onclick={() => (period = 'week')}>{t('Weekly')}</button>
-          <button type="button" aria-pressed={period === 'month'} onclick={() => (period = 'month')}>{t('Monthly')}</button>
         </div>
-      </div>
-    </div>
-    <div class="vol">
-      <span class="ymax">{unit(barMax)}</span>
-      <div class="vbars" class:monthly={period === 'month'}>
-        {#each bars as b (b.key)}<span class="vb" style:--h="{Math.max(b.v ? 2 : 0, (b.v / barMax) * 100)}%" title="{b.label}: {unit(b.v)}"></span>{/each}
-      </div>
-    </div>
-    <div class="vaxis" class:monthly={period === 'month'}>
-      {#if period === 'month'}
-        {#each data.months as _, i (i)}<span>{shortM(i)}</span>{/each}
-      {:else}
-        {#each data.weeks as w, i (w.week)}<span>{#if i === 0 || weekMonth(w.monday) !== weekMonth(data.weeks[i - 1].monday)}{shortM(weekMonth(w.monday))}{/if}</span>{/each}
-      {/if}
-    </div>
-  </section>
+        <div class="legend"><span>{t('Less')}</span>{#each [0, 1, 2, 3, 4] as l (l)}<span class="d l{l}"></span>{/each}<span>{t('More')}</span></div>
+      </section>
 
-  {#if data.records.length}
-    <section class="card">
-      <h2>{t('Best efforts of the year')}</h2>
-      {#if data.pending}<p class="line">{t.n(data.pending, 'Working out the records: {n} run to go.', 'Working out the records: {n} runs to go.')}</p>{/if}
-      <dl class="rows">
-        {#each data.records.filter((r) => r.value != null) as r (r.key)}
-          <div>
-            <dt>{recordName(r.key)}{#if r.pb}<span class="pb">{t('Personal best')}</span>{/if}</dt>
-            <dd><a href="/activities/{encodeURIComponent(r.activityId ?? '')}">{r.key === 'longest' ? `${km(r.value!)} km` : clock(r.value!)}</a></dd>
+      <section class="card">
+        <div class="head">
+          <h2>{period === 'week' ? t('Week by week') : t('Month by month')}</h2>
+          <div class="switches">
+            {#if byDistance}
+              <div class="segmented small" role="group" aria-label={t('What to show')}>
+                <button type="button" aria-pressed={measure === 'distance'} onclick={() => (measure = 'distance')}>{t('Distance')}</button>
+                <button type="button" aria-pressed={measure === 'time'} onclick={() => (measure = 'time')}>{t('Time')}</button>
+                <button type="button" aria-pressed={measure === 'elevation'} onclick={() => (measure = 'elevation')}>{t('Elevation gain')}</button>
+              </div>
+            {/if}
+            <div class="segmented small" role="group" aria-label={t('Period')}>
+              <button type="button" aria-pressed={period === 'week'} onclick={() => (period = 'week')}>{t('Weekly')}</button>
+              <button type="button" aria-pressed={period === 'month'} onclick={() => (period = 'month')}>{t('Monthly')}</button>
+            </div>
           </div>
-        {/each}
-      </dl>
-    </section>
-  {/if}
+        </div>
+        <div class="vol">
+          <span class="ymax">{unit(barMax)}</span>
+          <div class="vbars" class:monthly={period === 'month'}>
+            {#each bars as b (b.key)}<span class="vb" style:--h="{Math.max(b.v ? 2 : 0, (b.v / barMax) * 100)}%" title="{b.label}: {unit(b.v)}"></span>{/each}
+          </div>
+        </div>
+        <div class="vaxis" class:monthly={period === 'month'}>
+          {#if period === 'month'}
+            {#each data.months as _, i (i)}<span>{shortM(i)}</span>{/each}
+          {:else}
+            {#each data.weeks as w, i (w.week)}<span>{#if i === 0 || weekMonth(w.monday) !== weekMonth(data.weeks[i - 1].monday)}{shortM(weekMonth(w.monday))}{/if}</span>{/each}
+          {/if}
+        </div>
+      </section>
+    </div>
+    {#if data.records.length}
+      <section class="card efforts">
+        <h2>{t('Best efforts of the year')}</h2>
+        {#if data.pending}<p class="line">{t.n(data.pending, 'Working out the records: {n} run to go.', 'Working out the records: {n} runs to go.')}</p>{/if}
+        <dl class="rows">
+          {#each data.records.filter((r) => r.value != null) as r (r.key)}
+            <div>
+              <dt>{recordName(r.key)}{#if r.pb}<span class="pb">{t('Personal best')}</span>{/if}</dt>
+              <dd><a href="/activities/{encodeURIComponent(r.activityId ?? '')}">{r.key === 'longest' ? `${km(r.value!)} km` : clock(r.value!)}</a></dd>
+            </div>
+          {/each}
+        </dl>
+      </section>
+    {/if}
+  </div>
 
   {#if data.firsts.length}
     <section class="card">
@@ -290,8 +296,25 @@
     align-items: start;
   }
   .hero,
-  .wide {
+  .wide,
+  .split {
     grid-column: 1 / -1;
+  }
+  /* the day grid and the volume in three quarters, the best efforts beside them */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    gap: var(--gap, 20px);
+    align-items: start;
+  }
+  .split.alone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap, 20px);
+    min-width: 0;
   }
   .card {
     margin: 0;
@@ -440,6 +463,16 @@
     font-size: var(--text-xs);
     font-weight: 500;
   }
+  /* a narrow column: the personal best under the name, always */
+  .efforts dt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .efforts .pb {
+    margin-left: 0;
+  }
   .stat {
     margin: 0;
     font-size: var(--text-xl);
@@ -457,25 +490,25 @@
   .wd,
   .col {
     display: grid;
-    grid-template-rows: 16px repeat(7, 12px);
+    grid-template-rows: 16px repeat(7, var(--c, 12px));
     gap: 3px;
   }
   .wd {
     padding-right: 4px;
     color: var(--ink-3);
     font-size: 10px;
-    line-height: 12px;
+    line-height: var(--c, 12px);
   }
   .ml {
     color: var(--ink-3);
     font-size: 10px;
     white-space: nowrap;
-    width: 12px;
+    width: var(--c, 12px);
     overflow: visible;
   }
   .d {
-    width: 12px;
-    height: 12px;
+    width: var(--c, 12px);
+    height: var(--c, 12px);
     border-radius: 3px;
     background: var(--surface-2);
   }
@@ -566,7 +599,8 @@
     text-align: center;
   }
   @media (max-width: 960px) {
-    .yr {
+    .yr,
+    .split {
       grid-template-columns: minmax(0, 1fr);
     }
   }
