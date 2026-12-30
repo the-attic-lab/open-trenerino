@@ -36,10 +36,19 @@ The coach is the AI you already use: Claude, ChatGPT, Gemini or another model co
 
 ### Logs the workout
 
-<img src="docs/readme/today-phone.png" alt="Today on a phone" width="260"> <img src="docs/readme/workout-phone.png" alt="A strength workout on a phone, with the muscles at work" width="260">
+![A set opens with its values and the timer; ending the work ticks it and starts the rest, then the next set](docs/changes/workout.webp)
 
 - Sets with reps and weight, what you did last time and your records.
-- A timer for work and rest, the plates for the bar, the muscles that worked.
+- A timer for work and rest: one tap ends the work, ticks the set and starts the rest.
+- The plates for the bar, the muscles that worked.
+
+### Sums up the year
+
+![Activities, Years: every year of running, then one year on a page, and its few lines copied for Strava](docs/changes/year.webp)
+
+- Kilometres month by month, the records of the year and personal bests, the firsts, the longest streak of weeks.
+- The gym and health of the year beside the running.
+- "In a nutshell": a few lines to paste under a run.
 
 ### Shows running and health
 
