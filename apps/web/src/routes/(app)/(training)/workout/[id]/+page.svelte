@@ -529,12 +529,17 @@
             {@const key = `${i}-${j}`}
             {@const row = rowText(e, set, p)}
             <div class="set" class:done={set.done} class:open={openSet === key} class:pop={pop === key} class:new={pop === `new-${key}`} data-set={key}>
-              <button type="button" class="srow" aria-expanded={openSet === key} onclick={() => (openSet = openSet === key ? '' : key)}>
-                <span class="n">{j + 1}</span>
-                <span class="v" class:hint={row.hint}>{row.text}</span>
-                {#if isRecord(e, j, bests[i])}<span class="pr">{t('Record')}</span>{/if}
-                <span class="dot" aria-label={set.done ? t('Done') : t('Not done yet')}>{#if set.done}<Icon name="check" size={16} />{/if}</span>
-              </button>
+              <!-- Two buttons side by side, never one in the other: the row opens the set, its right end ticks it. -->
+              <div class="srow">
+                <button type="button" class="sopen" aria-expanded={openSet === key} onclick={() => (openSet = openSet === key ? '' : key)}>
+                  <span class="n">{j + 1}</span>
+                  <span class="v" class:hint={row.hint}>{row.text}</span>
+                  {#if isRecord(e, j, bests[i])}<span class="pr">{t('Record')}</span>{/if}
+                </button>
+                <button type="button" class="stick" aria-pressed={!!set.done} aria-label={t('Set {n} done', { n: j + 1 })} onclick={() => tickSet(i, j)}>
+                  <span class="dot">{#if set.done}<Icon name="check" size={16} />{/if}</span>
+                </button>
+              </div>
               {#if openSet === key}
                 <div class="sopts">
                   <SetFields {set} unit={e.unit} prev={p} {pair} onchange={queue} />

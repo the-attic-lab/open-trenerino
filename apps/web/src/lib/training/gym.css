@@ -611,19 +611,42 @@
 /* a set is one row to read; a tap opens its values and buttons under it */
 .gym .srow {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
+  align-items: stretch;
   min-height: 52px;
-  padding: 0 12px;
-  border: 0;
   border-radius: 14px;
   background: var(--fill-2);
+  transition: background 0.2s;
+}
+.gym .srow > button {
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: none;
   color: var(--ink);
   font: inherit;
-  text-align: left;
   cursor: pointer;
-  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the row: opens the set */
+.gym .srow .sopen {
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+  padding: 0 4px 0 12px;
+  border-radius: 14px 0 0 14px;
+  text-align: left;
+}
+/* its right end, the whole height and 60 px wide: ticks and unticks, no need to hit the circle */
+.gym .srow .stick {
+  flex: none;
+  justify-content: flex-end;
+  width: 60px;
+  padding: 0 12px 0 0;
+  border-radius: 0 14px 14px 0;
+}
+.gym .srow > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .gym .srow .n {
   width: 20px;
@@ -673,6 +696,12 @@
 }
 .gym .set.open .srow {
   border-radius: 14px 14px 0 0;
+}
+.gym .set.open .srow .sopen {
+  border-radius: 14px 0 0 0;
+}
+.gym .set.open .srow .stick {
+  border-radius: 0 14px 0 0;
 }
 .gym .sopts {
   display: grid;
