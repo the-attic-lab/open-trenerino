@@ -1,45 +1,52 @@
-/** Reads behind the years of running and the page of one year, always of one person. */
+/**
+ * Reads behind the years and the page of one year, always of one person. Light rows only: the activities without
+ * their raw summary or streams, the efforts kept by the background job (efforts.server.ts), the gym's workouts.
+ */
 import type { Sql } from '#lib/kit/index.ts';
 import { itemsOf, type ExerciseItem } from '#lib/training/model.ts';
 import { extractValue, specOf } from './metrics';
-import { RUN_SPORTS } from './tiles';
-import { bestEfforts, effortsFromRaw, EFFORTS_V, type Efforts, type Run } from './years';
+import { categoryOf, type Category, type Entry, type Run } from './years';
 
-/** Best efforts of the runs that have none yet (or an older computation), a few at a time. */
-export async function ensureEfforts(sql: Sql, userId: string): Promise<void> {
-  for (let round = 0; round < 200; round++) {
-    const rows = await sql<{ activity_id: string; streams: Record<string, unknown>; distance_m: number | null }[]>`
-      SELECT s.activity_id, s.streams, a.distance_m FROM health.synced_activity_streams s
-      JOIN health.synced_activities a ON a.user_id = s.user_id AND a.activity_id = s.activity_id
-      WHERE s.user_id = ${userId} AND a.sport = ANY(${RUN_SPORTS}) AND (s.efforts IS NULL OR s.efforts_v IS DISTINCT FROM ${EFFORTS_V})
-      LIMIT 20`;
-    if (!rows.length) return;
-    for (const r of rows) {
-      const e = bestEfforts(r.streams, r.distance_m);
-      await sql`UPDATE health.synced_activity_streams SET efforts = ${sql.json(e)}, efforts_v = ${EFFORTS_V}
-                WHERE user_id = ${userId} AND activity_id = ${r.activity_id}`;
-    }
+/** Every activity of Garmin and every finished workout of the app, as entries of one kind. */
+export async function entriesOf(sql: Sql, userId: string): Promise<Entry[]> {
+  const [acts, gym] = await Promise.all([
+    sql<{ id: string; sport: string; day: string; distance_m: number | null; duration_s: number | null; elevation_gain_m: number | null }[]>`
+      SELECT activity_id AS id, sport, left(start_time_local, 10) AS day, distance_m, duration_s, elevation_gain_m
+      FROM health.synced_activities WHERE user_id = ${userId} ORDER BY start_time_local`,
+    sql<{ id: string; day: Date | string; minutes: number | null }[]>`
+      SELECT id, day, coalesce(duration_min, extract(epoch FROM ((result->>'finished_at')::timestamptz - (result->>'started_at')::timestamptz)) / 60)::float8 AS minutes
+      FROM training.sessions
+      WHERE user_id = ${userId} AND status = 'done' AND (sport = 'strength' OR items @> '[{"kind":"exercise"}]')`
+  ]);
+  const out: Entry[] = acts.map((a) => ({
+    id: a.id,
+    day: a.day,
+    category: categoryOf(a.sport),
+    distanceM: a.distance_m ?? 0,
+    seconds: a.duration_s ?? 0,
+    elevationM: a.elevation_gain_m ?? 0,
+    href: `/activities/${encodeURIComponent(a.id)}`
+  }));
+  // A workout logged here and also recorded on the watch the same day counts once.
+  const watchStrength = new Set(out.filter((e) => e.category === 'strength').map((e) => e.day));
+  for (const g of gym) {
+    const day = g.day instanceof Date ? g.day.toISOString().slice(0, 10) : String(g.day).slice(0, 10);
+    if (watchStrength.has(day)) continue;
+    const m = g.minutes && g.minutes > 0 && g.minutes < 600 ? g.minutes : 60;
+    out.push({ id: g.id, day, category: 'strength', distanceM: 0, seconds: Math.round(m * 60), elevationM: 0, href: `/workout/${g.id}` });
   }
+  return out.sort((a, b) => a.day.localeCompare(b.day));
 }
 
-/** Every run, oldest first, with its best efforts. */
-export async function runsOf(sql: Sql, userId: string): Promise<Run[]> {
-  await ensureEfforts(sql, userId);
-  const rows = await sql<{ id: string; day: string; distance_m: number | null; duration_s: number | null; efforts: Efforts | null; splits: Record<string, unknown> | null }[]>`
-    SELECT a.activity_id AS id, left(a.start_time_local, 10) AS day, a.distance_m, a.duration_s, s.efforts,
-           jsonb_build_object('fastestSplit_5000', a.raw->'fastestSplit_5000', 'fastestSplit_10000', a.raw->'fastestSplit_10000',
-                              'fastestSplit_21098', a.raw->'fastestSplit_21098') AS splits
-    FROM health.synced_activities a
-    LEFT JOIN health.synced_activity_streams s ON s.user_id = a.user_id AND s.activity_id = a.activity_id
-    WHERE a.user_id = ${userId} AND a.sport = ANY(${RUN_SPORTS}) AND a.distance_m > 0
-    ORDER BY a.start_time_local`;
-  return rows.map((r) => ({
-    id: r.id,
-    day: r.day,
-    distanceM: r.distance_m ?? 0,
-    seconds: r.duration_s ?? 0,
-    efforts: r.efforts && Object.keys(r.efforts).length ? r.efforts : effortsFromRaw(r.splits)
-  }));
+/** Every run with the efforts the background job has worked out so far. */
+export async function runsOf(sql: Sql, userId: string, entries?: Entry[]): Promise<Run[]> {
+  const list = entries ?? (await entriesOf(sql, userId));
+  const rows = await sql<{ activity_id: string; efforts: Run['efforts'] }[]>`
+    SELECT activity_id, efforts FROM health.activity_efforts WHERE user_id = ${userId}`;
+  const efforts = new Map(rows.map((r) => [r.activity_id, r.efforts]));
+  return list
+    .filter((e) => e.category === 'running' && e.distanceM > 0)
+    .map((e) => ({ id: e.id, day: e.day, distanceM: e.distanceM, seconds: e.seconds, efforts: efforts.get(e.id) ?? {} }));
 }
 
 export interface GymYear {
@@ -84,9 +91,12 @@ export interface HealthYear {
 export async function healthYear(sql: Sql, userId: string, year: number): Promise<HealthYear> {
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
+  // only the two numbers, not the whole day of Garmin's answer
   const [metrics, weights] = await Promise.all([
     sql<{ metric: string; day: Date | string; data: unknown }[]>`
-      SELECT metric, day, data FROM health.synced_metric_days
+      SELECT metric, day, CASE metric WHEN 'sleep' THEN jsonb_build_object('dailySleepDTO', jsonb_build_object('sleepTimeSeconds', coalesce(data->'dailySleepDTO'->'sleepTimeSeconds', data->'data'->'dailySleepDTO'->'sleepTimeSeconds')))
+                                      ELSE jsonb_build_object('restingHeartRate', coalesce(data->'restingHeartRate', data->'data'->'restingHeartRate')) END AS data
+      FROM health.synced_metric_days
       WHERE user_id = ${userId} AND metric IN ('resting_heart_rate', 'sleep') AND has_value AND day BETWEEN ${from} AND ${to}`,
     sql<{ day: Date | string; kg: number }[]>`
       SELECT day, avg(weight_kg)::float8 AS kg FROM health.synced_weight
@@ -114,3 +124,5 @@ export async function healthYear(sql: Sql, userId: string, year: number): Promis
     weight: weights.length ? { first: weights[0].kg, last: weights.at(-1)!.kg } : null
   };
 }
+
+export type { Category };

@@ -1,9 +1,9 @@
 /** The years of running: one row a year with a run, newest first. */
 import { withCtx } from '#lib/server/ctx.ts';
-import { runsOf } from '#lib/health/years.server.ts';
+import { entriesOf, runsOf } from '#lib/health/years.server.ts';
 
 export const load = withCtx(async (_e, ctx) => {
-  const runs = await ctx.db((sql) => runsOf(sql, ctx.userId));
+  const runs = await ctx.db(async (sql) => runsOf(sql, ctx.userId, await entriesOf(sql, ctx.userId)));
   const by = new Map<number, { year: number; distanceM: number; runs: number; seconds: number; best10k: number | null }>();
   for (const r of runs) {
     const y = Number(r.day.slice(0, 4));

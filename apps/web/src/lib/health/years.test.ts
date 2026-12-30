@@ -16,6 +16,13 @@ describe('the year in running', () => {
     expect(e['5k']).toBeLessThanOrEqual(1260);
     expect(e['10k']).toBeUndefined();
   });
+  it('does not make a record of a jump of the GPS', () => {
+    // 10 min at 3 m/s with 20 s at 12 m/s in the middle: no 400 m in 0:33
+    const time = Array.from({ length: 600 }, (_, i) => i);
+    const speed = time.map((i) => (i > 300 && i < 320 ? 12 : 3));
+    const e = bestEfforts({ time, speed }, null);
+    expect(e['400m']).toBeGreaterThanOrEqual(130);
+  });
   it('takes Garmin fastest splits when there is no stream', () => {
     expect(effortsFromRaw({ fastestSplit_5000: 1361.4, fastestSplit_10000: 2838 })).toEqual({ '5k': 1361, '10k': 2838 });
     expect(bestEfforts(null, 5000)).toEqual({});
@@ -32,12 +39,12 @@ describe('the year in running', () => {
   });
   it('marks a personal best only after an earlier year, and finds lifetime firsts', () => {
     const runs = [run('2025-05-01', 10, 55, { '5k': 1500, '10k': 3300 }), run('2026-04-01', 10, 50, { '5k': 1400, '10k': 3000 }), run('2026-09-14', 21.2, 110, { '5k': 1550, '10k': 3150, half: 6600 })];
-    const r = recordsOf(2026, runs);
-    expect(r.map((x) => [x.key, x.value, x.pb])).toEqual([
-      ['5k', 1400, true],
-      ['10k', 3000, true],
-      ['half', 6600, true],
-      ['longest', 21200, false]
+    const r = recordsOf(2026, runs).filter((x) => x.value != null);
+    expect(r.map((x) => [x.key, x.value, x.pb, x.activityId])).toEqual([
+      ['5k', 1400, true, '2026-04-01'],
+      ['10k', 3000, true, '2026-04-01'],
+      ['half', 6600, true, '2026-09-14'],
+      ['longest', 21200, false, '2026-09-14']
     ]);
     expect(recordsOf(2025, runs).every((x) => !x.pb)).toBe(true);
     expect(firstsIn(2026, runs).map((f) => f.kind)).toEqual(['half']);

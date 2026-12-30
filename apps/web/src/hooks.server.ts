@@ -3,6 +3,7 @@ import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks'
 import { randomBytes } from 'node:crypto';
 import { migrate, pendingMigrations } from '#lib/server/migrate.ts';
 import { backup, scheduleBackups } from '#lib/server/backups.ts';
+import { scheduleEfforts } from '#lib/health/efforts.server.ts';
 import { LANG_COOKIE, pickLanguage } from '#lib/i18n/languages.ts';
 import { SESSION_COOKIE, SESSION_DAYS, sessionUser } from '#lib/server/session.ts';
 import { dbStarting, whileStarting } from '#lib/server/db.ts';
@@ -16,6 +17,8 @@ export const init: ServerInit = async () => {
   if ((await pendingMigrations()).length) await backup('update').catch((e) => console.error(`[backup] before the update: ${e.message}`));
   await migrate();
   scheduleBackups();
+  // the records of the runs, in the background after a sync or an import
+  scheduleEfforts();
 };
 
 /** Pages anybody may open: signing in and up, an invitation, and the health check. */
