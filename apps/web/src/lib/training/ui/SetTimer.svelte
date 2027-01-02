@@ -38,7 +38,8 @@
   let over = $state(false);
   let iv: ReturnType<typeof setInterval> | undefined;
   let lock: { release: () => Promise<void> } | null = null;
-  const PRE = [60, 90, 120, 180];
+  // 0 is no rest: the next set is ready at once
+  const PRE = [0, 15, 30, 45, 60, 90, 120, 180];
 
   const buzz = (p: number | number[]) => {
     try {
@@ -111,7 +112,7 @@
   export function rested(e: ExerciseItem, s: SetSpec) {
     const len = restOf(e);
     target = nextSet({ e, s });
-    if (!target) return stop();
+    if (!target || len <= 0) return stop();
     run('rest', len);
   }
   export function stop() {
@@ -136,7 +137,8 @@
     if (!target) return;
     target.e.rest_s = sec;
     onchange();
-    if (phase === 'rest') {
+    if (phase === 'rest' && sec <= 0) stop();
+    else if (phase === 'rest') {
       total = sec;
       over = false;
     }
@@ -203,7 +205,7 @@
 
       <div class="pre" role="group" aria-label={t('Rest after a set')}>
         <span>{t('Rest')}</span>
-        {#each PRE as p (p)}<button type="button" aria-pressed={restLen === p} onclick={() => setRest(p)}>{mmss(p)}</button>{/each}
+        {#each PRE as p (p)}<button type="button" aria-pressed={restLen === p} onclick={() => setRest(p)}>{p ? mmss(p) : t('No rest')}</button>{/each}
       </div>
       <div class="cur">
         <SetFields set={target.s} unit={target.e.unit} prev={prevOf(target.e, j)} pair={pairOf(target.e)} {onchange} />

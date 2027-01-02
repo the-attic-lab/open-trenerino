@@ -25,7 +25,8 @@ export const REST: Record<string, number> = {
 };
 export const restFor = (ref: string | undefined): number => (ref && REST[ref]) || 90;
 /** The rest after a set of this exercise: its own, else the library's. */
-export const restOf = (e: { ref?: string; rest_s?: number }): number => (e.rest_s && e.rest_s > 0 ? e.rest_s : restFor(e.ref));
+/** The rest of an exercise: its own (0 is no rest at all), else the usual one for it. */
+export const restOf = (e: { ref?: string; rest_s?: number }): number => (e.rest_s != null && e.rest_s >= 0 ? e.rest_s : restFor(e.ref));
 /** Barbell lifts: the plate calculator, +2.5 kg steps. */
 export const BAR = new Set(['bench', 'squat', 'deadlift', 'rdl', 'ohp', 'bbrow', 'hipthrust', 'bbcurl']);
 /** Two dumbbells: the weight typed is both together. */

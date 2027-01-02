@@ -47,7 +47,7 @@ const ITEMS = {
     'duration_min?, distance_m?, steps? (blocks for the watch: [{kind: warmup|work|recovery|rest|cooldown, durationType: time (s)|distance (m)|lap, ' +
     'durationValue, target?: {type: pace (low/high s_per_km)|hr (bpm)|power|cadence, low, high}, note?} or {kind: repeat, repeats, steps: [...]}]), ' +
     'note?, done?}. Exercise: {kind: "exercise", ref? (library id, see exercises), name, unit: reps|seconds|minutes, ' +
-    'sets: [{reps?, kg?, seconds? (also for minutes: 12 min = 720), done?}], rest_s?, note?}. ' +
+    'sets: [{reps?, kg?, seconds? (also for minutes: 12 min = 720), done?}], rest_s? (seconds of rest after each set, 0 = none), note?}. ' +
     'E.g. 30 min run + full body + 15 min sauna is one workout of three or more items.',
   items: { type: 'object' }
 };

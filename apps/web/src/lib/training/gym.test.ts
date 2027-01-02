@@ -39,5 +39,6 @@ describe('the gym side', () => {
     expect(restOf({ ref: 'squat' })).toBe(180);
     expect(restOf({ ref: 'squat', rest_s: 60 })).toBe(60);
     expect(restOf({ ref: undefined })).toBe(90);
+    expect(restOf({ ref: 'squat', rest_s: 0 })).toBe(0);
   });
 });
